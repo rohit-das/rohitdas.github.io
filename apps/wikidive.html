@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>WikiDive — Serendipitous Wikipedia Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+            /* Dark theme (default) */
+            --bg-app: #0b0d13;
+            --bg-ambient: radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.16), transparent 52%),
+                          radial-gradient(circle at 85% 100%, rgba(16, 185, 129, 0.13), transparent 50%);
+            --bg-card: #141824;
+            --bg-card-elevated: #1c2233;
+            --bg-sheet: #151926;
+            --bg-pill: rgba(255, 255, 255, 0.07);
+            --bg-pill-hover: rgba(255, 255, 255, 0.13);
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text-primary: #f4f6fb;
+            --text-secondary: #a6b0c5;
+            --text-muted: #6e7891;
+            --accent-random: #10b981;
+            --accent-random-soft: rgba(16, 185, 129, 0.16);
+            --accent-similar: #818cf8;
+            --accent-similar-soft: rgba(129, 140, 248, 0.17);
+            --accent-link: #f59e0b;
+            --accent-link-soft: rgba(245, 158, 11, 0.16);
+            --accent-save: #f43f5e;
+            --shadow-card: 0 22px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            --overlay-backdrop: rgba(6, 8, 14, 0.78);
+        }
+
+        html[data-theme="light"] {
+            --bg-app: #f3f4f8;
+            --bg-ambient: radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.11), transparent 50%),
+                          radial-gradient(circle at 85% 100%, rgba(16, 185, 129, 0.10), transparent 50%);
+            --bg-card: #ffffff;
+            --bg-card-elevated: #f5f6fa;
+            --bg-sheet: #ffffff;
+            --bg-pill: rgba(15, 23, 42, 0.06);
+            --bg-pill-hover: rgba(15, 23, 42, 0.11);
+            --border-subtle: rgba(15, 23, 42, 0.09);
+            --border-strong: rgba(15, 23, 42, 0.18);
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --accent-random: #059669;
+            --accent-random-soft: rgba(5, 150, 105, 0.12);
+            --accent-similar: #4f46e5;
+            --accent-similar-soft: rgba(79, 70, 229, 0.12);
+            --accent-link: #d97706;
+            --accent-link-soft: rgba(217, 119, 6, 0.13);
+            --accent-save: #e11d48;
+            --shadow-card: 0 18px 40px -12px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(15, 23, 42, 0.07);
+            --overlay-backdrop: rgba(15, 23, 42, 0.52);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            background-color: var(--bg-app);
+            background-image: var(--bg-ambient);
+            color: var(--text-primary);
+            overscroll-behavior: none;
+        }
+
+        button, input {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        /* App Shell */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 540px;
+            height: 100dvh;
+            margin: 0 auto;
+            padding-top: max(10px, env(safe-area-inset-top));
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            padding-left: 14px;
+            padding-right: 14px;
+            position: relative;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 2px 8px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .brand-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: none;
+            border: none;
+            padding: 4px 6px;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .brand-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trail-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: var(--bg-pill);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+        }
+
+        .trail-pill:hover {
+            background: var(--bg-pill-hover);
+        }
+
+        .trail-pill:active {
+            transform: scale(0.96);
+        }
+
+        .trail-count {
+            background: var(--accent-similar-soft);
+            color: var(--accent-similar);
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-pill-hover);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.93);
+        }
+
+        .icon-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* Mood & Popularity Bar */
+        .filter-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 2px 2px 10px;
+            flex-shrink: 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filter-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            font-size: 0.77rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            flex-shrink: 0;
+        }
+
+        .chip-btn:hover {
+            background: var(--bg-pill-hover);
+            color: var(--text-primary);
+        }
+
+        .chip-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-app);
+            border-color: var(--text-primary);
+        }
+
+        .pop-toggle {
+            border-color: var(--accent-random);
+            color: var(--accent-random);
+            background: var(--accent-random-soft);
+        }
+
+        /* Card Stage */
+        .card-stage {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .wiki-card {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-card);
+            border-radius: 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            will-change: transform, opacity;
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        .wiki-card.animating {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        /* Swipe Overlay Stamp Badges */
+        .swipe-stamp {
+            position: absolute;
+            top: 22px;
+            z-index: 30;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .swipe-stamp.stamp-random {
+            left: 18px;
+            background: rgba(16, 185, 129, 0.22);
+            border: 2px solid var(--accent-random);
+            color: #34d399;
+        }
+
+        .swipe-stamp.stamp-similar {
+            right: 18px;
+            background: rgba(129, 140, 248, 0.24);
+            border: 2px solid var(--accent-similar);
+            color: #a5b4fc;
+        }
+
+        html[data-theme="light"] .swipe-stamp.stamp-random {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--accent-random);
+        }
+
+        html[data-theme="light"] .swipe-stamp.stamp-similar {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--accent-similar);
+        }
+
+        /* Scrollable Interior of Card */
+        .card-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            user-select: text;
+        }
+
+        .card-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .card-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 4px;
+        }
+
+        /* Media Hero Header */
+        .hero-media {
+            position: relative;
+            width: 100%;
+            height: 235px;
+            background: var(--bg-card-elevated);
+            overflow: hidden;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        @media (min-height: 780px) {
+            .hero-media {
+                height: 265px;
+            }
+        }
+
+        @media (max-height: 640px) {
+            .hero-media {
+                height: 185px;
+            }
+        }
+
+        .hero-media.no-image {
+            height: 105px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(16, 185, 129, 0.18));
+            display: flex;
+            align-items: flex-end;
+            padding: 14px 18px;
+        }
+
+        .hero-img-backdrop {
+            position: absolute;
+            inset: -16px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(22px) brightness(0.55);
+            transform: scale(1.1);
+            opacity: 0.75;
+        }
+
+        .hero-img {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 2;
+            transition: opacity 0.2s ease;
+            cursor: zoom-in;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, transparent 32%, transparent 68%, rgba(0,0,0,0.62) 100%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Story-style progress bars for multi-image */
+        .media-bars {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            gap: 5px;
+            z-index: 6;
+        }
+
+        .media-bar {
+            flex: 1;
+            height: 3px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .media-bar.active {
+            background: #ffffff;
+            box-shadow: 0 0 6px rgba(255,255,255,0.7);
+        }
+
+        .media-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 6;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+
+        .media-nav-btn.prev { left: 10px; }
+        .media-nav-btn.next { right: 10px; }
+
+        .media-zoom-pill {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            z-index: 6;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+
+        .media-caption-pill {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            right: 92px;
+            z-index: 6;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.72rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+            pointer-events: none;
+        }
+
+        /* Card Content Body */
+        .card-body {
+            padding: 18px 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hop-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            max-width: 78%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hop-badge.hop-random {
+            background: var(--accent-random-soft);
+            color: var(--accent-random);
+        }
+
+        .hop-badge.hop-similar {
+            background: var(--accent-similar-soft);
+            color: var(--accent-similar);
+        }
+
+        .hop-badge.hop-link {
+            background: var(--accent-link-soft);
+            color: var(--accent-link);
+        }
+
+        .card-quick-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mini-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-pill);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            color: var(--text-secondary);
+        }
+
+        .mini-icon-btn:hover {
+            background: var(--bg-pill-hover);
+            color: var(--text-primary);
+        }
+
+        .mini-icon-btn.saved {
+            color: var(--accent-save);
+            border-color: rgba(244, 63, 94, 0.35);
+            background: rgba(244, 63, 94, 0.12);
+        }
+
+        .article-title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .article-subtitle {
+            margin: -4px 0 0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .article-extract {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            font-size: 0.95rem;
+            line-height: 1.62;
+            color: var(--text-secondary);
+        }
+
+        .article-extract p {
+            margin: 0;
+        }
+
+        .extra-paragraphs {
+            display: none;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .extra-paragraphs.expanded {
+            display: flex;
+        }
+
+        .expand-text-btn {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            padding: 2px 0;
+            color: var(--accent-similar);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Related Concept Chips */
+        .related-section {
+            margin-top: 4px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .related-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .related-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .concept-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            max-width: 100%;
+            text-align: left;
+        }
+
+        .concept-chip:hover {
+            border-color: var(--accent-similar);
+            background: var(--accent-similar-soft);
+        }
+
+        .concept-chip:active {
+            transform: scale(0.97);
+        }
+
+        .wiki-ext-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            align-self: flex-start;
+            padding: 4px 0;
+        }
+
+        .wiki-ext-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Bottom Thumb Controls */
+        .bottom-controls {
+            display: grid;
+            grid-template-columns: 46px 1fr 1fr;
+            gap: 9px;
+            padding-top: 11px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .ctrl-btn {
+            height: 48px;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        .ctrl-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .ctrl-btn.btn-similar {
+            background: var(--accent-similar-soft);
+            border-color: rgba(129, 140, 248, 0.32);
+            color: var(--accent-similar);
+        }
+
+        .ctrl-btn.btn-random {
+            background: var(--accent-random-soft);
+            border-color: rgba(16, 185, 129, 0.34);
+            color: var(--accent-random);
+        }
+
+        /* Loading Skeleton Overlay inside Card */
+        .skeleton-loader {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-card);
+            z-index: 25;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        .skeleton-loader.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .skel-hero {
+            height: 235px;
+            background: linear-gradient(90deg, var(--bg-card-elevated) 25%, var(--bg-pill-hover) 50%, var(--bg-card-elevated) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.3s infinite;
+        }
+
+        .skel-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .skel-line {
+            height: 14px;
+            border-radius: 7px;
+            background: linear-gradient(90deg, var(--bg-card-elevated) 25%, var(--bg-pill-hover) 50%, var(--bg-card-elevated) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Clean Splash Screen */
+        .splash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--bg-app);
+            background-image: var(--bg-ambient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .splash-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-card {
+            width: 100%;
+            max-width: 410px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 28px;
+            padding: 28px 24px 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .splash-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+        }
+
+        .splash-title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+            letter-spacing: -0.02em;
+        }
+
+        .splash-tagline {
+            margin: -10px 0 0;
+            font-size: 0.94rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .gesture-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+            background: var(--bg-card-elevated);
+            padding: 14px 15px;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .gesture-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.86rem;
+            line-height: 1.35;
+        }
+
+        .gesture-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        .gesture-item strong {
+            display: block;
+            color: var(--text-primary);
+            margin-bottom: 1px;
+        }
+
+        .gesture-item span {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .splash-cta {
+            height: 52px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.32);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .splash-cta:active {
+            transform: scale(0.97);
+        }
+
+        .splash-ready-hint {
+            margin: -10px 0 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Trail & Saved Drawer Sheet */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: var(--overlay-backdrop);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .sheet-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sheet-panel {
+            width: 100%;
+            max-width: 540px;
+            max-height: 86dvh;
+            background: var(--bg-sheet);
+            border-top-left-radius: 26px;
+            border-top-right-radius: 26px;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
+        }
+
+        .sheet-backdrop.open .sheet-panel {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            background: var(--border-strong);
+            margin: 10px auto 4px;
+            flex-shrink: 0;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 18px 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 10px;
+        }
+
+        .sheet-tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .sheet-tab {
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sheet-tab.active {
+            background: var(--text-primary);
+            color: var(--bg-app);
+        }
+
+        .sheet-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 18px;
+            background: var(--bg-card-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            gap: 8px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .text-action-btn {
+            background: none;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-similar);
+            cursor: pointer;
+        }
+
+        .text-action-btn:hover {
+            background: var(--bg-pill);
+        }
+
+        .trail-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trail-empty {
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .trail-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px;
+            border-radius: 16px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .trail-item.current {
+            border-color: var(--accent-random);
+            box-shadow: inset 0 0 0 1px var(--accent-random);
+        }
+
+        .trail-item.selected {
+            background: var(--accent-similar-soft);
+            border-color: var(--accent-similar);
+        }
+
+        .trail-jump-area {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+        }
+
+        .trail-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 11px;
+            object-fit: cover;
+            background: var(--bg-pill);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .trail-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .trail-step-meta {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent-similar);
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .trail-item-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .trail-item-desc {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .trail-check-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-strong);
+            background: var(--bg-card);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            color: transparent;
+            transition: all 0.14s ease;
+        }
+
+        .trail-item.selected .trail-check-btn {
+            background: var(--accent-similar);
+            border-color: var(--accent-similar);
+            color: #ffffff;
+        }
+
+        .sheet-share-bar {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 16px 2px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .share-primary-btn {
+            flex: 1;
+            height: 46px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .share-primary-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .share-copy-btn {
+            height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card-elevated);
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .share-copy-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* Fullscreen Image Lightbox */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(5, 7, 12, 0.94);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .lightbox.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .lightbox-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            position: relative;
+            overflow: auto;
+        }
+
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .lightbox-caption {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.84rem;
+            line-height: 1.45;
+            max-width: 520px;
+            margin: 10px auto 0;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Clean Splash Page -->
+    <div id="splashOverlay" class="splash-overlay" role="dialog" aria-modal="true" aria-labelledby="splashTitle">
+        <div class="splash-card">
+            <div class="splash-icon">W</div>
+            <h1 id="splashTitle" class="splash-title">WikiDive</h1>
+            <p class="splash-tagline">Explore Wikipedia stories.</p>
+
+            <div class="gesture-list">
+                <div class="gesture-item">
+                    <div class="gesture-badge" style="background: var(--accent-random-soft); color: var(--accent-random);">→</div>
+                    <div>
+                        <strong>Swipe Right for Random</strong>
+                        <span>Jump to a fresh, notable Wikipedia topic</span>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-badge" style="background: var(--accent-similar-soft); color: var(--accent-similar);">←</div>
+                    <div>
+                        <strong>Swipe Left for Similar</strong>
+                        <span>Explore a related topic or dive into an article link</span>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-badge" style="background: var(--accent-link-soft); color: var(--accent-link);">🧭</div>
+                    <div>
+                        <strong>Track &amp; Share Your Trail</strong>
+                        <span>Revisit any earlier page, select stops, and share</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="startBtn" class="splash-cta" type="button">Start Exploring</button>
+            <p id="splashStatus" class="splash-ready-hint">Curating popular topics...</p>
+        </div>
+    </div>
+
+    <!-- Main Mobile App Shell -->
+    <main class="app-shell">
+        <header class="top-bar">
+            <button id="brandHelpBtn" class="brand-btn" type="button" title="How to use WikiDive">
+                <span class="brand-logo">W</span>
+                <span class="brand-name">WikiDive</span>
+            </button>
+
+            <div class="top-actions">
+                <button id="trailBtn" class="trail-pill" type="button" aria-label="Open visited pages trail">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Trail</span>
+                    <span id="trailCountBadge" class="trail-count">0</span>
+                </button>
+                <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark or light theme" title="Toggle theme">
+                    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+                <button id="helpBtn" class="icon-btn" type="button" aria-label="Show guide" title="How it works">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Popularity + Mood Filter Pills -->
+        <div class="filter-strip" role="toolbar" aria-label="Topic filters">
+            <button id="popModeBtn" class="chip-btn pop-toggle" type="button" title="Tap to switch popularity filter">
+                <span>🔥 Popular</span>
+            </button>
+            <button class="chip-btn mood-btn active" data-mood="all" type="button">All</button>
+            <button class="chip-btn mood-btn" data-mood="science" type="button">Science</button>
+            <button class="chip-btn mood-btn" data-mood="history" type="button">History</button>
+            <button class="chip-btn mood-btn" data-mood="nature" type="button">Nature</button>
+            <button class="chip-btn mood-btn" data-mood="culture" type="button">Culture</button>
+            <button class="chip-btn mood-btn" data-mood="tech" type="button">Tech</button>
+            <button class="chip-btn mood-btn" data-mood="places" type="button">Places</button>
+        </div>
+
+        <!-- Interactive Swipe Card Stage -->
+        <section class="card-stage">
+            <article id="wikiCard" class="wiki-card">
+                <div id="stampRandom" class="swipe-stamp stamp-random">Random Topic →</div>
+                <div id="stampSimilar" class="swipe-stamp stamp-similar">← Similar Topic</div>
+
+                <!-- Loading Shimmer -->
+                <div id="skeletonLoader" class="skeleton-loader visible">
+                    <div class="skel-hero"></div>
+                    <div class="skel-body">
+                        <div class="skel-line" style="width: 34%; height: 20px;"></div>
+                        <div class="skel-line" style="width: 78%; height: 28px;"></div>
+                        <div class="skel-line" style="width: 55%;"></div>
+                        <div class="skel-line" style="width: 100%; margin-top: 8px;"></div>
+                        <div class="skel-line" style="width: 96%;"></div>
+                        <div class="skel-line" style="width: 90%;"></div>
+                        <div class="skel-line" style="width: 72%;"></div>
+                    </div>
+                </div>
+
+                <div id="cardScroll" class="card-scroll">
+                    <!-- Key Images Hero -->
+                    <div id="heroMedia" class="hero-media">
+                        <div id="heroBackdrop" class="hero-img-backdrop"></div>
+                        <img id="heroImg" class="hero-img" src="" alt="">
+                        <div class="hero-gradient"></div>
+                        <div id="mediaBars" class="media-bars"></div>
+                        <button id="prevImgBtn" class="media-nav-btn prev" type="button" aria-label="Previous image" style="display:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button id="nextImgBtn" class="media-nav-btn next" type="button" aria-label="Next image" style="display:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                        <div id="mediaCaptionPill" class="media-caption-pill"></div>
+                        <button id="zoomImgBtn" class="media-zoom-pill" type="button" aria-label="Inspect full image">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            <span id="photoCounterText">Zoom</span>
+                        </button>
+                    </div>
+
+                    <!-- Text & Concept Chips -->
+                    <div class="card-body">
+                        <div class="meta-row">
+                            <span id="hopBadge" class="hop-badge hop-random">🎲 Popular Random</span>
+                            <div class="card-quick-actions">
+                                <button id="saveArticleBtn" class="mini-icon-btn" type="button" aria-label="Save article" title="Save for later">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                                </button>
+                                <button id="shareArticleBtn" class="mini-icon-btn" type="button" aria-label="Share current article" title="Share article">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <h2 id="articleTitle" class="article-title"></h2>
+                        <p id="articleSubtitle" class="article-subtitle"></p>
+
+                        <div class="article-extract">
+                            <div id="leadParagraphs" style="display:flex; flex-direction:column; gap:11px;"></div>
+                            <div id="extraParagraphs" class="extra-paragraphs"></div>
+                            <button id="expandTextBtn" class="expand-text-btn" type="button" style="display:none;">Read more of summary ↓</button>
+                        </div>
+
+                        <div id="relatedSection" class="related-section" style="display:none;">
+                            <div class="related-label">
+                                <span id="relatedHeaderLabel">Related Concepts</span>
+                            </div>
+                            <div id="relatedChips" class="related-chips"></div>
+                        </div>
+
+                        <a id="wikiExtLink" class="wiki-ext-link" href="#" target="_blank" rel="noopener noreferrer">
+                            <span>Open full article on Wikipedia</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Thumb-Friendly Bottom Action Bar -->
+        <footer class="bottom-controls">
+            <button id="backBtn" class="ctrl-btn" type="button" disabled aria-label="Previous visited page" title="Back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="similarBtn" class="ctrl-btn btn-similar" type="button" title="Swipe Left: Similar topic or deep link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>Similar</span>
+            </button>
+            <button id="randomBtn" class="ctrl-btn btn-random" type="button" title="Swipe Right: Another random topic">
+                <span>Random</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+        </footer>
+    </main>
+
+    <!-- Trail & Saved Bottom Sheet (Jump Back + Select & Share) -->
+    <div id="trailSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Visited trail and saved articles">
+        <div class="sheet-panel">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <div class="sheet-tabs">
+                    <button id="tabTrailBtn" class="sheet-tab active" type="button">Visited Trail (<span id="sheetTrailCount">0</span>)</button>
+                    <button id="tabSavedBtn" class="sheet-tab" type="button">Saved (<span id="sheetSavedCount">0</span>)</button>
+                </div>
+                <button id="closeSheetBtn" class="icon-btn" type="button" aria-label="Close trail">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="sheet-toolbar">
+                <span>Tap a page to jump back · Check to share</span>
+                <div class="toolbar-actions">
+                    <button id="selectAllBtn" class="text-action-btn" type="button">Select All</button>
+                    <button id="clearSelectBtn" class="text-action-btn" type="button" style="display:none;">Clear</button>
+                </div>
+            </div>
+
+            <div id="trailList" class="trail-list"></div>
+
+            <div class="sheet-share-bar">
+                <button id="shareSelectedBtn" class="share-primary-btn" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span id="shareSelectedLabel">Share Full Trail</span>
+                </button>
+                <button id="copySelectedBtn" class="share-copy-btn" type="button" title="Copy selected links">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Copy</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Image Lightbox -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full screen image">
+        <div class="lightbox-top">
+            <span id="lightboxCounter">1 / 1</span>
+            <button id="closeLightboxBtn" class="icon-btn" type="button" aria-label="Close image viewer" style="color:#fff; border-color:rgba(255,255,255,0.25);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div id="lightboxStage" class="lightbox-stage">
+            <img id="lightboxImg" class="lightbox-img" src="" alt="">
+        </div>
+        <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (() => {
+        'use strict';
+
+        const WIKI_API = 'https://en.wikipedia.org/w/api.php';
+        const WIKI_REST = 'https://en.wikipedia.org/api/rest_v1';
+        const PAGEVIEWS_TOP = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access';
+
+        const STORAGE_SAVED_KEY = 'wikidive_saved_v1';
+        const STORAGE_THEME_KEY = 'wikidive_theme_v1';
+
+        const POP_MODES = [
+            { id: 'popular', label: '🔥 Popular', desc: 'Top-viewed & Featured articles' },
+            { id: 'notable', label: '⭐ Notable', desc: 'Good & substantial articles' },
+            { id: 'explorer', label: '🧭 Explorer', desc: 'Broader Wikipedia without tiny stubs' }
+        ];
+
+        const MOOD_ANCHORS = {
+            science: [
+                'Black hole', 'General relativity', 'Quantum entanglement', 'Standard Model', 'Supernova',
+                'Exoplanet', 'DNA', 'CRISPR gene editing', 'Natural selection', 'Photosynthesis',
+                'Neuron', 'Human brain', 'Periodic table', 'Plate tectonics', 'Thermodynamics',
+                'Electromagnetism', 'Higgs boson', 'Immune system', 'Mitochondrion', 'Cambrian explosion',
+                'Dark matter', 'Gravitational wave', 'Radioactivity', 'Stem cell', 'Symbiosis',
+                'Chaos theory', 'Prime number', 'Game theory', 'Bioluminescence', 'Nebula',
+                'Quantum mechanics', 'Cosmic microwave background', 'Superconductivity', 'Antimatter',
+                'Neutron star', 'Pulsar', 'White dwarf', 'Event horizon', 'Doppler effect',
+                'Schrödinger\'s cat', 'Heisenberg\'s uncertainty principle', 'ribozyme', 'Epigenetics',
+                'Microbiome', 'Bacteriophage', 'Penicillin', 'Vaccination', 'Synapse',
+                'Circadian rhythm', 'Continental drift', 'Earth\'s magnetic field', 'Ice age',
+                'Carbon cycle', ' nuclear fusion', ' Nuclear fission', 'Entropy', 'Speed of light',
+                ' Golden ratio', 'Fibonacci sequence', 'Fractal', ' Fourier transform', ' Alan Turing'
+            ],
+            history: [
+                'Roman Empire', 'Ancient Egypt', 'Silk Road', 'Byzantine Empire', 'Renaissance',
+                'Industrial Revolution', 'Late Bronze Age collapse', 'Viking Age', 'Mongol Empire', 'Inca Empire',
+                'Maya civilization', 'Ancient Greece', 'Mesopotamia', 'French Revolution', 'Age of Discovery',
+                'Printing press', 'Hanseatic League', 'Ottoman Empire', 'Meiji Restoration', 'Tang dynasty',
+                'Library of Alexandria', 'Rosetta Stone', 'Terracotta Army', 'Magna Carta', 'Black Death',
+                'Apollo 11', 'Panama Canal', 'Ancient Carthage', 'Achaemenid Empire', 'Indus Valley Civilisation',
+                'Aztec Empire', 'Seven Wonders of the Ancient World', 'Code of Hammurabi', 'Fertile Crescent',
+                'Peloponnesian War', 'Hellenistic period', 'Roman Republic', 'Pax Romana', ' Pompeii',
+                'Charlemagne', 'Crusades', 'Gutenberg Bible', 'Scientific Revolution', 'Age of Enlightenment',
+                'East India Company', 'Transatlantic telegraph cable', 'Suez Canal', 'Gold rush',
+                'Weimar Republic', 'Space Race', 'Berlin Wall', 'Dead Sea Scrolls', ' Sutton Hoo',
+                ' Minoan civilization', 'Phoenicia', 'Khmer Empire', 'Mali Empire', 'Mughal Empire', 'Samurai'
+            ],
+            nature: [
+                'Octopus', 'Blue whale', 'Orca', 'Snow leopard', 'Emperor penguin',
+                'Wandering albatross', 'Giant sequoia', 'Coral reef', 'Amazon rainforest', 'Deep sea',
+                'Hydrothermal vent', 'Mycorrhiza', 'Honey bee', 'Monarch butterfly', 'Komodo dragon',
+                'Platypus', 'Axolotl', 'Tardigrade', 'African bush elephant', 'Gray wolf',
+                'Coast redwood', 'Mangrove', 'Kelp forest', 'Volcano', 'Geyser',
+                'Carnivorous plant', 'Adansonia', 'Peregrine falcon', 'Manta ray', 'Chameleon',
+                'Narwhal', 'Boreal forest', 'Bird migration', 'Humpback whale', 'Giant squid',
+                'Nautilus', 'Mantis shrimp', 'Leafcutter ant', 'Firefly', 'Sloth',
+                'Red panda', 'Polar bear', 'Sea otter', 'Galápagos tortoise', 'Bald eagle',
+                'Hummingbird', ' Barn owl', 'Great white shark', 'Whale shark', 'Seahorse',
+                'Venus flytrap', 'Ginkgo biloba', 'Banyan', 'Saguaro', 'Lichen',
+                'Slime mold', 'Tundra', 'Savanna', 'Wetland', 'Atoll', 'Glacier'
+            ],
+            culture: [
+                'Impressionism', 'Italian Renaissance painting', 'Gothic architecture', 'Bauhaus', 'Ukiyo-e',
+                'Jazz', 'Symphony', 'Opera', 'Greek mythology', 'Norse mythology',
+                'Epic of Gilgamesh', 'Surrealism', 'Art Deco', 'Baroque', 'Harlem Renaissance',
+                'Japanese tea ceremony', 'Calligraphy', 'Origami', 'Film noir', 'French New Wave',
+                'Sistine Chapel ceiling', 'The Starry Night', 'Hokusai', 'Stoicism', 'Porcelain',
+                'Kabuki', 'Flamenco', 'Architecture of ancient Rome', 'Byzantine art', 'Magical realism',
+                'Cubism', 'Abstract expressionism', 'Pop art', 'Art Nouveau', 'Brutalist architecture',
+                'Islamic geometric patterns', 'Stained glass', 'Mosaic', 'Fresco', 'Tapestry',
+                'Classical music', 'Blues', 'String quartet', ' Stradivarius', 'Ballet',
+                'Commedia dell\'arte', 'German Expressionism (cinema)', 'Italian neorealism', 'Haiku',
+                'Iliad', 'Odyssey', 'One Thousand and One Nights', 'Arthurian legend', 'Existentialism',
+                'Zen', 'Kintsugi', 'Bonsai', 'Batik', 'Murano glass'
+            ],
+            tech: [
+                'Microprocessor', 'Integrated circuit', 'Internet', 'World Wide Web', 'Artificial intelligence',
+                'Machine learning', 'Cryptography', 'Public-key cryptography', 'Operating system', 'Linux',
+                'Quantum computing', 'Supercomputer', 'Transistor', 'Semiconductor device fabrication', 'Computer graphics',
+                'James Webb Space Telescope', 'Apollo Lunar Module', 'International Space Station', 'Space Shuttle', 'Mars rover',
+                'Voyager 1', 'Jet engine', 'Turbofan', 'Concorde', 'Lockheed SR-71 Blackbird',
+                'Global Positioning System', 'Shinkansen', 'Robotics', '3D printing', 'Laser',
+                'Fiber-optic communication', 'Nuclear reactor', 'Wind turbine', 'Solar cell', 'Suspension bridge',
+                'Magnetic resonance imaging', 'Radar', 'Lithium-ion battery', 'Steam locomotive',
+                'Photolithography', 'RISC-V', 'Neural network (machine learning)', 'TCP/IP', 'Domain Name System',
+                'Enigma machine', 'Difference engine', 'Analytical engine', 'ENIAC', 'Unix',
+                'Hubble Space Telescope', 'Saturn V', 'Curiosity (rover)', 'Cassini–Huygens', 'Ion thruster',
+                'Maglev', 'Bullet train', 'Tunnel boring machine', 'Hydroelectricity', 'Geothermal power',
+                'Fuel cell', 'OLED', 'Liquid-crystal display', 'Electron microscope', 'Sonar',
+                'Radio telescope', 'Particle accelerator', 'Large Hadron Collider', 'Tokamak'
+            ],
+            places: [
+                'Machu Picchu', 'Petra', 'Angkor Wat', 'Kyoto', 'Istanbul',
+                'Venice', 'Samarkand', 'Alhambra', 'Mont-Saint-Michel', 'Dubrovnik',
+                'Reykjavík', 'Marrakesh', 'Prague', 'Cusco', 'Acropolis of Athens',
+                'Chichen Itza', 'Cappadocia', 'Bagan', 'Zanzibar', 'Valparaíso',
+                'Bruges', 'Santorini', 'Galápagos Islands', 'Grand Canyon', 'Patagonia',
+                'Great Barrier Reef', 'Serengeti', 'Mount Everest', 'Svalbard', 'Socotra',
+                'Yellowstone National Park', 'Atacama Desert', 'Lake Baikal', 'Victoria Falls', 'Dolomites',
+                'Banff National Park', 'Plitvice Lakes National Park', 'Azores', 'Mount Kilimanjaro', 'Yosemite Valley',
+                'Iguazu Falls', 'Amalfi Coast', 'Meteora', 'Torres del Paine National Park',
+                'Taj Mahal', 'Colosseum', 'Hagia Sophia', 'Neuschwanstein Castle', 'Himeji Castle',
+                'Edinburgh Castle', 'Giant\'s Causeway', 'Cliffs of Moher', 'Lofoten', 'Geirangerfjord',
+                'Matterhorn', 'Mont Blanc', 'Mount Fuji', 'Ha Long Bay', 'Jeju Island',
+                'komodo National Park', 'Uluru', 'Milford Sound', 'Easter Island', 'Salar de Uyuni',
+                'Angel Falls', ' Serengeti National Park', 'Okavango Delta', 'Ngorongoro Conservation Area',
+                'Wadi Rum', 'Dead Sea', 'Pamukkale', 'Cinque Terre', 'Hallstatt', 'Chefchaouen', 'Fez, Morocco'
+            ]
+        };
+
+        const MOOD_SEARCH_QUERIES = {
+            science: [
+                '"quantum mechanics" OR "particle physics"', '"exoplanet" OR "astrophysics"',
+                '"molecular biology" OR "genetics"', '"neuroscience" OR "human brain"',
+                '"plate tectonics" OR "geology"', '"thermodynamics" OR "electromagnetism"'
+            ],
+            history: [
+                '"ancient civilization" OR "bronze age"', '"archaeological site" "ancient"',
+                '"medieval" "empire" OR "dynasty"', '"silk road" OR "maritime history"',
+                '"industrial revolution" OR "scientific revolution"'
+            ],
+            nature: [
+                '"marine biology" OR "coral reef"', '"endangered species" "mammal" OR "bird"',
+                '"rainforest" OR "ecosystem"', '"cephalopod" OR "deep sea"',
+                '"botany" "tree" OR "carnivorous plant"'
+            ],
+            culture: [
+                '"art movement" OR "renaissance painting"', '"architectural style" OR "gothic architecture"',
+                '"classical music" OR "musical instrument"', '"mythology" OR "folklore"',
+                '"film movement" OR "cinema history"'
+            ],
+            tech: [
+                '"semiconductor" OR "microprocessor"', '"spacecraft" OR "space telescope"',
+                '"cryptography" OR "computer architecture"', '"high-speed rail" OR "jet engine"',
+                '"robotics" OR "renewable energy" engineering'
+            ],
+            places: [
+                '"UNESCO World Heritage Site"', 'intitle:"National Park"',
+                '"archipelago" "island"', '"mountain range" OR "stratovolcano"',
+                '"historic centre" OR "ancient city"'
+            ]
+        };
+
+        const MOOD_CURATED_SETS = Object.fromEntries(
+            Object.entries(MOOD_ANCHORS).map(([m, list]) => [
+                m,
+                new Set(list.map(t => t.trim().toLowerCase()))
+            ])
+        );
+
+        const MOOD_RULES = {
+            places: {
+                requireGeoOrMatch: true,
+                positive: /\b(city|town|village|capital|municipality|metropolis|island|archipelago|atoll|mountain|peak|volcano|stratovolcano|range|alps|andes|himalayas|national park|world heritage|unesco|monument|landmark|temple|cathedral|basilica|mosque|shrine|castle|palace|fortress|citadel|archaeological site|ruins|amphitheatre|canyon|gorge|valley|desert|oasis|salt flat|lake|river|waterfall|falls|fjord|sound|glacier|reef|peninsula|cape|coast|cliff|cave|region|province|autonomous|historic centre|old town|conservation area|delta)\b/i,
+                negative: /\b(living people|births|deaths|politician|footballer|actor|actress|singer|musician|writer|author|emperor|king of|queen of|president|prime minister|treaty|protocol|accord|convention|battle of|siege of|massacre|war of|bombing|attack|disaster|crash|earthquake|hurricane|tsunami|pandemic|football club|sports club|olympic|championship|corporation|company|airline|bank|studio album|song by|single by|film|movie|television series|video game|novel|cuisine|dish|language|alphabet|currency)\b/i
+            },
+            tech: {
+                positive: /\b(technolog|comput|software|hardware|algorithm|data structure|internet|network|protocol|world wide web|artificial intelligence|machine learning|neural network|cryptograph|cipher|encryption|operating system|linux|unix|kernel|programming|compiler|semiconductor|transistor|microprocessor|integrated circuit|photolithograph|electronic|quantum computing|supercomputer|robot|automation|spacecraft|spaceflight|space station|space probe|space telescope|launch vehicle|rocket|thruster|satellite|rover|aircraft|aviation|airplane|airliner|jet engine|turbofan|supersonic|aerospace|radar|sonar|laser|optic|fiber-optic|telecommunication|nuclear reactor|tokamak|fusion power|wind turbine|solar cell|photovoltaic|battery|fuel cell|hydroelectric|geothermal|engine|locomotive|high-speed rail|maglev|train|railway|tunnel|bridge|submarine|engineering|invention|3d printing|display|oled|liquid-crystal|microscope|telescope|medical imaging|tomography|particle accelerator|collider)\b/i,
+                negative: /\b(living people|births|deaths|politician|footballer|actor|actress|singer|rapper|band|studio album|song by|single by|television episode|film|novel|battle of|siege of|massacre|football club|species of|genus of|mythology|religion)\b/i
+            },
+            science: {
+                positive: /\b(scien|physic|quantum|relativity|thermodynamic|entropy|electromagnet|optic|photon|particle|boson|fermion|atom|nuclear|superconduct|antimatter|astronomy|astrophysic|cosmolog|galaxy|star|neutron star|pulsar|white dwarf|planet|exoplanet|nebula|black hole|event horizon|supernova|cosmic|chemi|element|molecule|compound|catalys|periodic table|biolog|genetic|dna|rna|ribozyme|epigenetic|crispr|gene|cell|mitochondri|protein|evolution|natural selection|symbiosis|microbiome|virus|bacteri|antibiotic|vaccine|immunolog|neuroscien|neuron|synapse|brain|nervous system|circadian|medicin|physiolog|geolog|tectonic|continental drift|magnetic field|ice age|carbon cycle|mathematic|theorem|prime number|geometry|calculus|fractal|fourier|chaos theory|game theory|paleontolog|fossil|cambrian|bioluminescen)\b/i,
+                negative: /\b(living people|births|deaths|politician|footballer|actor|actress|singer|band|studio album|song by|single by|television series|television episode|video game|film|movie|football club|battle of)\b/i
+            },
+            nature: {
+                positive: /\b(species|subspecies|genus|family|order|clade|animal|wildlife|fauna|flora|mammal|cetacean|whale|dolphin|bird|raptor|albatross|penguin|owl|eagle|reptile|lizard|tortoise|amphibian|fish|shark|ray|seahorse|cephalopod|octopus|squid|nautilus|crustacean|insect|butterfly|bee|ant|beetle|firefly|arachnid|tardigrade|plant|tree|conifer|sequoia|redwood|flower|carnivorous plant|cactus|lichen|moss|fungus|fungi|mycorrhiz|slime mold|forest|rainforest|woodland|boreal|taiga|tundra|savanna|grassland|wetland|mangrove|kelp|coral|reef|atoll|ocean|marine|deep sea|hydrothermal|ecosystem|ecology|biome|biosphere|animal migration|bird migration|volcano|geyser|glacier|waterfall|natural phenomenon|bioluminescen)\b/i,
+                negative: /\b(living people|births|deaths|politician|footballer|actor|singer|human migration|immigration|refugee|city in|town in|municipality in|county in|company|corporation|automobile|car model|aircraft|band|studio album|song by|single by|film|video game|football club)\b/i
+            },
+            history: {
+                positive: /\b(histor|ancient|antiquity|prehistor|bronze age|iron age|neolithic|mesopotamia|egypt|greece|roman|carthage|persian|achaemenid|byzantine|ottoman|mongol|inca|maya|aztec|indus valley|khmer|mali empire|mughal|dynasty|empire|kingdom|civilization|civilisation|republic|monarchy|pharaoh|archaeolog|excavation|inscription|rosetta|manuscript|scrolls|artifact|medieval|middle ages|viking|crusade|hanseatic|renaissance|reformation|enlightenment|scientific revolution|industrial revolution|age of discovery|expedition|silk road|trade route|revolution|rebellion|treaty|charter|magna carta|plague|black death|world war|cold war|space race|berlin wall|1\dth century|1\dth-century|\bbc\b|\bbce\b)\b/i,
+                negative: /\b(living people|footballer|basketball player|actor|actress|singer|youtuber|studio album|song by|single by|video game|television episode|upcoming|202\d film)\b/i
+            },
+            culture: {
+                positive: /\b(art|artistic|art movement|painting|painter|fresco|mosaic|stained glass|tapestry|sculpture|museum|impressionis|surrealis|cubis|baroque|renaissance|art deco|art nouveau|bauhaus|pop art|ukiyo-e|architecture|architectural|gothic|brutalis|classical|music|musical|symphony|orchestra|opera|jazz|blues|quartet|instrument|cinema|film noir|new wave|neorealis|animation|theater|theatre|kabuki|drama|dance|ballet|flamenco|literature|novel|epic poem|poetry|haiku|folklore|mythology|myth|legend|philosophy|philosophical|stoicis|existentialis|zen|calligraphy|origami|ceramics|porcelain|kintsugi|bonsai|tea ceremony|textile|batik|glassmaking|cultural heritage)\b/i,
+                negative: /\b(living people|politician|footballer|baseball|basketball|military unit|battle of|software|operating system|chemical compound|medical condition|disease)\b/i
+            }
+        };
+
+        // Matches ONLY filename-level Wikipedia UI icons, templates, flags & non-photo badges (never test against full URL domain!)
+        const JUNK_FILENAME_RE = /(^commons-logo|^wikidata-logo|^wikibooks-logo|^wikinews-logo|^wikiquote-logo|^wikisource-logo|^wikiversity-logo|^wiktionary-logo|^wikimedia-logo|^ambox|^question_book|^edit-clear|^disambig|^padlock|^semi-protection|^full-protection|^folder_hexagonal|^portal-puzzle|^crystal_clear|^nuvola|^oojs_ui|^red_pog|^blue_pog|^green_pog|^yellow_pog|^speakerlink|^loudspeaker|^increase2|^decrease2|^steady2|^merge-arrow|^gnome-|^emblem-|commons-logo|ambox_|padlock-silver|padlock-gold|disambig_gray|question_book-new|oojs_ui_icon|icon_edit|flag_of_the_|medals_blank|symbol_support|symbol_oppose|symbol_question|stub_icon|wiki_letter_w|featured_article_star|good_article_icon|cscr-featured|lock-green|lock-gray|lock-red|blank_map|locator_map_blank)/i;
+        const NON_IMAGE_EXT_RE = /\.(ogg|ogv|webm|oga|flac|wav|mid|midi|mp3|pdf|djvu|stl|tif|tiff)(\?|$)/i;
+
+        // App State
+        let popModeIndex = 0; // 0 = popular, 1 = notable, 2 = explorer
+        let currentMood = 'all';
+        let currentArticle = null;
+        let currentImageIndex = 0;
+        let isBusy = false;
+
+        // History & Trail
+        let trail = [];              // Chronological list of every visited stop
+        let activeTrailIndex = -1;   // Which trail stop is currently on screen
+        let navStack = [];           // Stack of trail indices for Back button
+        let visitedTitles = new Set();
+        let savedArticles = loadSavedArticles();
+
+        // Prefetch Caches
+        let randomQueue = [];
+        let pageviewsPool = [];
+        let moodPools = {};          // mood -> cached candidate titles
+        let filterEpoch = 0;         // Incremented whenever mood or popularity mode changes
+        let prefetchPromise = null;
+        let prefetchedSimilarMap = new Map(); // articleTitle -> Promise<hydratedArticle | null>
+
+        // Trail Sheet Selection State
+        let activeSheetTab = 'trail'; // 'trail' | 'saved'
+        let selectedUrls = new Set();
+
+        // DOM References
+        const els = {
+            splashOverlay: document.getElementById('splashOverlay'),
+            startBtn: document.getElementById('startBtn'),
+            splashStatus: document.getElementById('splashStatus'),
+            brandHelpBtn: document.getElementById('brandHelpBtn'),
+            helpBtn: document.getElementById('helpBtn'),
+            themeBtn: document.getElementById('themeBtn'),
+            themeIcon: document.getElementById('themeIcon'),
+            trailBtn: document.getElementById('trailBtn'),
+            trailCountBadge: document.getElementById('trailCountBadge'),
+            popModeBtn: document.getElementById('popModeBtn'),
+            moodBtns: document.querySelectorAll('.mood-btn'),
+            wikiCard: document.getElementById('wikiCard'),
+            cardScroll: document.getElementById('cardScroll'),
+            stampRandom: document.getElementById('stampRandom'),
+            stampSimilar: document.getElementById('stampSimilar'),
+            skeletonLoader: document.getElementById('skeletonLoader'),
+            heroMedia: document.getElementById('heroMedia'),
+            heroBackdrop: document.getElementById('heroBackdrop'),
+            heroImg: document.getElementById('heroImg'),
+            mediaBars: document.getElementById('mediaBars'),
+            prevImgBtn: document.getElementById('prevImgBtn'),
+            nextImgBtn: document.getElementById('nextImgBtn'),
+            mediaCaptionPill: document.getElementById('mediaCaptionPill'),
+            zoomImgBtn: document.getElementById('zoomImgBtn'),
+            photoCounterText: document.getElementById('photoCounterText'),
+            hopBadge: document.getElementById('hopBadge'),
+            saveArticleBtn: document.getElementById('saveArticleBtn'),
+            shareArticleBtn: document.getElementById('shareArticleBtn'),
+            articleTitle: document.getElementById('articleTitle'),
+            articleSubtitle: document.getElementById('articleSubtitle'),
+            leadParagraphs: document.getElementById('leadParagraphs'),
+            extraParagraphs: document.getElementById('extraParagraphs'),
+            expandTextBtn: document.getElementById('expandTextBtn'),
+            relatedSection: document.getElementById('relatedSection'),
+            relatedHeaderLabel: document.getElementById('relatedHeaderLabel'),
+            relatedChips: document.getElementById('relatedChips'),
+            wikiExtLink: document.getElementById('wikiExtLink'),
+            backBtn: document.getElementById('backBtn'),
+            similarBtn: document.getElementById('similarBtn'),
+            randomBtn: document.getElementById('randomBtn'),
+            trailSheet: document.getElementById('trailSheet'),
+            tabTrailBtn: document.getElementById('tabTrailBtn'),
+            tabSavedBtn: document.getElementById('tabSavedBtn'),
+            sheetTrailCount: document.getElementById('sheetTrailCount'),
+            sheetSavedCount: document.getElementById('sheetSavedCount'),
+            closeSheetBtn: document.getElementById('closeSheetBtn'),
+            selectAllBtn: document.getElementById('selectAllBtn'),
+            clearSelectBtn: document.getElementById('clearSelectBtn'),
+            trailList: document.getElementById('trailList'),
+            shareSelectedBtn: document.getElementById('shareSelectedBtn'),
+            shareSelectedLabel: document.getElementById('shareSelectedLabel'),
+            copySelectedBtn: document.getElementById('copySelectedBtn'),
+            lightbox: document.getElementById('lightbox'),
+            lightboxCounter: document.getElementById('lightboxCounter'),
+            closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+            lightboxStage: document.getElementById('lightboxStage'),
+            lightboxImg: document.getElementById('lightboxImg'),
+            lightboxCaption: document.getElementById('lightboxCaption'),
+            toast: document.getElementById('toast')
+        };
+
+        /* ------------------------------ Utilities ------------------------------ */
+
+        function loadSavedArticles() {
+            try {
+                const raw = localStorage.getItem(STORAGE_SAVED_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function persistSavedArticles() {
+            try {
+                localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(savedArticles));
+            } catch {}
+        }
+
+        function initTheme() {
+            let saved = null;
+            try { saved = localStorage.getItem(STORAGE_THEME_KEY); } catch {}
+            const theme = saved || 'dark';
+            applyTheme(theme);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch {}
+            if (theme === 'dark') {
+                els.themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+            } else {
+                els.themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            els.toast.textContent = msg;
+            els.toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2300);
+        }
+
+        function hapticTick() {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(8); } catch {}
+            }
+        }
+
+        function normalizeUrl(url) {
+            if (!url) return null;
+            if (url.startsWith('//')) return 'https:' + url;
+            return url;
+        }
+
+        function canonicalImageKey(url) {
+            if (!url) return '';
+            try {
+                const decoded = decodeURIComponent(url);
+                const parts = decoded.split('/');
+                let last = parts[parts.length - 1] || '';
+                last = last.replace(/^\d+px-/, '');
+                return last.toLowerCase();
+            } catch {
+                return url.toLowerCase();
+            }
+        }
+
+        function isCleanArticleTitle(rawTitle, allowLists = false) {
+            if (!rawTitle) return false;
+            const t = rawTitle.replace(/_/g, ' ').trim();
+            if (!t || t === 'Main Page' || t === '-' || t === '404.php') return false;
+            if (t.includes(':')) return false;
+            if (/\(disambiguation\)/i.test(t)) return false;
+            if (/^Deaths in \d{4}/i.test(t)) return false;
+            if (!allowLists && /^List of /i.test(t)) return false;
+            if (/^\d{1,4}( in .*)?$/i.test(t)) return false;
+            return true;
+        }
+
+        async function fetchJson(url, timeoutMs = 7500) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: ctrl.signal });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        /* ------------------- Popularity & Candidate Discovery ------------------- */
+
+        function randomHistoricalDateParts() {
+            // Safe historical window (2019-01-01 .. 2024-11-30) guaranteed in Wikimedia Pageviews archive
+            const start = new Date('2019-01-01T00:00:00Z').getTime();
+            const safeUpper = Math.min(Date.now() - 5 * 86400000, new Date('2024-12-01T00:00:00Z').getTime());
+            const end = Math.max(start + 86400000 * 365, safeUpper);
+            const d = new Date(start + Math.random() * (end - start));
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            return `${yyyy}/${mm}/${dd}`;
+        }
+
+        async function refillPageviewsPool() {
+            try {
+                const datePath = randomHistoricalDateParts();
+                const data = await fetchJson(`${PAGEVIEWS_TOP}/${datePath}`);
+                const articles = data?.items?.[0]?.articles || [];
+                const clean = [];
+                for (const item of articles) {
+                    const title = (item.article || '').replace(/_/g, ' ').trim();
+                    if (isCleanArticleTitle(title) && !visitedTitles.has(title)) {
+                        clean.push(title);
+                    }
+                }
+                // Shuffle and keep 35 diverse candidates from this random day
+                for (let i = clean.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [clean[i], clean[j]] = [clean[j], clean[i]];
+                }
+                pageviewsPool.push(...clean.slice(0, 35));
+            } catch (err) {
+                console.warn('Pageviews pool fallback:', err);
+            }
+        }
+
+        async function fetchAllMoodCuratedCandidates(popMode) {
+            const srsearch = popMode === 'popular'
+                ? 'incategory:"Featured_articles"'
+                : 'hastemplate:"Good article"';
+            const maxOffset = popMode === 'popular' ? 5500 : 9000;
+            const offset = Math.floor(Math.random() * maxOffset);
+
+            const url = `${WIKI_API}?action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=25&srqiprofile=popular_inclinks_pv&sroffset=${offset}&srsearch=${encodeURIComponent(srsearch)}`;
+            let data = await fetchJson(url);
+            let results = data?.query?.search || [];
+
+            if (results.length === 0 && offset > 0) {
+                const retryUrl = `${WIKI_API}?action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=25&srqiprofile=popular_inclinks_pv&srsearch=${encodeURIComponent(srsearch)}`;
+                data = await fetchJson(retryUrl);
+                results = data?.query?.search || [];
+            }
+
+            return results
+                .map(r => r.title)
+                .filter(t => isCleanArticleTitle(t) && !visitedTitles.has(t));
+        }
+
+        async function fetchMoodTopicCandidates(mood) {
+            if (!moodPools[mood]) moodPools[mood] = [];
+            moodPools[mood] = moodPools[mood].filter(t => !visitedTitles.has(t));
+            if (moodPools[mood].length >= 8) {
+                return moodPools[mood].splice(0, 6);
+            }
+
+            const anchors = (MOOD_ANCHORS[mood] || MOOD_ANCHORS.science).map(a => a.trim());
+            const unvisitedAnchors = anchors.filter(a => !visitedTitles.has(a));
+            // Shuffle unvisited canonical anchors
+            for (let i = unvisitedAnchors.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [unvisitedAnchors[i], unvisitedAnchors[j]] = [unvisitedAnchors[j], unvisitedAnchors[i]];
+            }
+
+            const discovered = [];
+            const seen = new Set(moodPools[mood]);
+            const addCandidate = title => {
+                const clean = (title || '').replace(/_/g, ' ').trim();
+                if (!isCleanArticleTitle(clean)) return;
+                if (visitedTitles.has(clean) || seen.has(clean)) return;
+                seen.add(clean);
+                discovered.push(clean);
+            };
+
+            // 1. Seed directly with 4 hand-curated canonical anchors so at least half are guaranteed iconic hits
+            for (const directAnchor of unvisitedAnchors.slice(0, 4)) {
+                addCandidate(directAnchor);
+            }
+
+            // 2. Run a popularity-ranked domain search query + 1 related lookup in parallel (all gated later by matchesMood!)
+            const queries = MOOD_SEARCH_QUERIES[mood] || [];
+            const pickedQuery = queries[Math.floor(Math.random() * queries.length)];
+            const seedForRelated = unvisitedAnchors[4] || anchors[Math.floor(Math.random() * anchors.length)];
+
+            await Promise.allSettled([
+                (async () => {
+                    if (!pickedQuery) return;
+                    const offset = Math.floor(Math.random() * 35);
+                    const url = `${WIKI_API}?action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=18&srqiprofile=popular_inclinks_pv&sroffset=${offset}&srsearch=${encodeURIComponent(pickedQuery)}`;
+                    const data = await fetchJson(url);
+                    for (const r of (data?.query?.search || [])) {
+                        addCandidate(r.title);
+                    }
+                })(),
+                (async () => {
+                    if (!seedForRelated) return;
+                    const encoded = encodeURIComponent(seedForRelated.replace(/ /g, '_'));
+                    const relData = await fetchJson(`${WIKI_REST}/page/related/${encoded}`);
+                    const pages = (relData?.pages || []).filter(p =>
+                        p.type !== 'disambiguation' &&
+                        Boolean(p.thumbnail?.source) &&
+                        (p.extract || '').length >= 100
+                    );
+                    for (const p of pages.slice(0, 6)) {
+                        addCandidate(p.title);
+                    }
+                })()
+            ]);
+
+            // Interleave curated picks and discovered items via shuffle
+            for (let i = discovered.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [discovered[i], discovered[j]] = [discovered[j], discovered[i]];
+            }
+
+            moodPools[mood].push(...discovered);
+            return moodPools[mood].splice(0, 7);
+        }
+
+        async function fetchQualityGatedRandomCandidates(minBytes = 5500) {
+            const url = `${WIKI_API}?action=query&format=json&origin=*&generator=random&grnnamespace=0&grnlimit=20&prop=info|pageimages|pageprops&pithumbsize=400`;
+            const data = await fetchJson(url);
+            const pages = Object.values(data?.query?.pages || {});
+
+            const scored = pages
+                .filter(p => {
+                    if (!p || p.missing !== undefined) return false;
+                    if (p.pageprops && 'disambiguation' in p.pageprops) return false;
+                    if (!isCleanArticleTitle(p.title, popModeIndex === 2)) return false;
+                    if (visitedTitles.has(p.title)) return false;
+                    return (p.length || 0) >= minBytes;
+                })
+                .sort((a, b) => {
+                    const scoreA = (a.thumbnail ? 12000 : 0) + (a.length || 0);
+                    const scoreB = (b.thumbnail ? 12000 : 0) + (b.length || 0);
+                    return scoreB - scoreA;
+                });
+
+            return scored.map(p => p.title);
+        }
+
+        async function pickRandomCandidateTitles() {
+            const popMode = POP_MODES[popModeIndex].id;
+
+            if (currentMood !== 'all') {
+                return await fetchMoodTopicCandidates(currentMood);
+            }
+
+            if (popMode === 'popular') {
+                if (Math.random() < 0.62) {
+                    if (pageviewsPool.length < 6) await refillPageviewsPool();
+                    if (pageviewsPool.length > 0) {
+                        return pageviewsPool.splice(0, 5);
+                    }
+                }
+                const feat = await fetchAllMoodCuratedCandidates('popular');
+                return feat.sort(() => Math.random() - 0.5).slice(0, 5);
+            }
+
+            if (popMode === 'notable') {
+                if (Math.random() < 0.55) {
+                    const good = await fetchAllMoodCuratedCandidates('notable');
+                    return good.sort(() => Math.random() - 0.5).slice(0, 5);
+                }
+                return await fetchQualityGatedRandomCandidates(7000);
+            }
+
+            // explorer
+            return await fetchQualityGatedRandomCandidates(2800);
+        }
+
+        /* ------------------------ Article Hydration ------------------------ */
+
+        function isJunkImageKey(fileKey) {
+            if (!fileKey) return true;
+            if (NON_IMAGE_EXT_RE.test(fileKey)) return true;
+            const stripped = fileKey.replace(/^file:/i, '').trim();
+            return JUNK_FILENAME_RE.test(stripped);
+        }
+
+        function extractKeyImages(summaryData, queryPage, mediaListData) {
+            const rasterImages = [];
+            const svgImages = [];
+            const seenKeys = new Set();
+
+            const considerImage = (src, highRes, caption, rawTitleHint = '') => {
+                const cleanSrc = normalizeUrl(src);
+                if (!cleanSrc || NON_IMAGE_EXT_RE.test(cleanSrc)) return;
+
+                const key = canonicalImageKey(cleanSrc);
+                if (!key || seenKeys.has(key)) return;
+                if (isJunkImageKey(key)) return;
+                if (rawTitleHint && isJunkImageKey(rawTitleHint.replace(/^File:/i, ''))) return;
+
+                seenKeys.add(key);
+                const isSvg = /\.svg(\.png)?(\?|$)/i.test(key) || /\.svg$/i.test(rawTitleHint);
+                const entry = {
+                    src: cleanSrc,
+                    highRes: normalizeUrl(highRes) || cleanSrc,
+                    caption: (caption || '').replace(/\s+/g, ' ').trim()
+                };
+
+                if (isSvg) {
+                    svgImages.push(entry);
+                } else {
+                    rasterImages.push(entry);
+                }
+            };
+
+            // 1. Lead image from Action API pithumbsize=900 or REST summary
+            const leadSrc = queryPage?.thumbnail?.source || summaryData?.thumbnail?.source || summaryData?.originalimage?.source;
+            const leadHigh = summaryData?.originalimage?.source || leadSrc;
+            if (leadSrc) {
+                considerImage(leadSrc, leadHigh, summaryData?.description || summaryData?.title || '', queryPage?.pageimage || '');
+            }
+
+            // 2. Additional key gallery images from REST media-list
+            const items = mediaListData?.items || [];
+            for (const item of items) {
+                if (rasterImages.length >= 6) break;
+                if (item.type !== 'image' || item.showInGallery === false) continue;
+                const itemTitle = item.title || '';
+
+                let bestSrc = null;
+                let highSrc = null;
+                if (Array.isArray(item.srcset) && item.srcset.length > 0) {
+                    bestSrc = item.srcset[Math.min(1, item.srcset.length - 1)]?.src || item.srcset[0]?.src;
+                    highSrc = item.srcset[item.srcset.length - 1]?.src || bestSrc;
+                } else if (item.original?.source || item.thumbnail?.source) {
+                    bestSrc = item.thumbnail?.source || item.original?.source;
+                    highSrc = item.original?.source || bestSrc;
+                }
+                if (!bestSrc) continue;
+
+                const caption = item.caption?.text || '';
+                considerImage(bestSrc, highSrc, caption, itemTitle);
+            }
+
+            // Prioritize real photographs/illustrations ahead of flat SVG coats-of-arms/flags
+            if (rasterImages.length > 0) {
+                return rasterImages.slice(0, 5);
+            }
+            return svgImages.slice(0, 2);
+        }
+
+        function matchesMood(mood, title, summaryData, queryPage) {
+            if (!mood || mood === 'all') return true;
+            const rule = MOOD_RULES[mood];
+            if (!rule) return true;
+
+            const cleanLower = (title || '').trim().toLowerCase();
+            // Hand-curated canonical anchors for this mood are pre-verified
+            if (MOOD_CURATED_SETS[mood]?.has(cleanLower)) return true;
+
+            const desc = summaryData?.description || '';
+            const cats = (queryPage?.categories || [])
+                .map(c => (c.title || '').replace(/^Category:/i, ''))
+                .join(' ; ');
+            const leadSentence = (summaryData?.extract || '').slice(0, 220);
+
+            // Check disqualifiers against Wikidata short description & Wikipedia categories
+            const strictCorpus = `${desc} ; ${cats}`;
+            if (rule.negative && rule.negative.test(strictCorpus)) {
+                return false;
+            }
+
+            // For Places: accept geotagged destinations or explicit geographic descriptions/categories
+            if (rule.requireGeoOrMatch) {
+                const hasCoords = Array.isArray(queryPage?.coordinates) && queryPage.coordinates.length > 0;
+                if (hasCoords && !/\b(university|college|school|hospital|prison|airport|railway station|stadium|arena|company|headquarters)\b/i.test(strictCorpus)) {
+                    return true;
+                }
+                return rule.positive.test(`${title} ; ${strictCorpus}`);
+            }
+
+            return rule.positive.test(`${title} ; ${strictCorpus} ; ${leadSentence}`);
+        }
+
+        async function hydrateArticle(rawTitle, hopMeta = { type: 'random', label: '🎲 Popular Random' }, requiredMood = null) {
+            const encoded = encodeURIComponent(rawTitle.replace(/ /g, '_'));
+            const queryEncoded = encodeURIComponent(rawTitle);
+
+            const [summaryRes, extractRes, mediaRes] = await Promise.allSettled([
+                fetchJson(`${WIKI_REST}/page/summary/${encoded}`),
+                fetchJson(`${WIKI_API}?action=query&format=json&origin=*&redirects=1&prop=extracts|pageimages|info|categories|coordinates&cllimit=25&clshow=!hidden&exintro=1&explaintext=1&pithumbsize=900&titles=${queryEncoded}`),
+                fetchJson(`${WIKI_REST}/page/media-list/${encoded}`)
+            ]);
+
+            const summaryData = summaryRes.status === 'fulfilled' ? summaryRes.value : null;
+            const extractData = extractRes.status === 'fulfilled' ? extractRes.value : null;
+            const mediaData = mediaRes.status === 'fulfilled' ? mediaRes.value : null;
+
+            if (summaryData?.type === 'disambiguation') {
+                return null;
+            }
+
+            const pages = extractData?.query?.pages ? Object.values(extractData.query.pages) : [];
+            const queryPage = pages[0] && pages[0].missing === undefined ? pages[0] : null;
+
+            const title = summaryData?.title || queryPage?.title;
+            if (!title) return null;
+
+            if (requiredMood && requiredMood !== 'all') {
+                if (!matchesMood(requiredMood, title, summaryData, queryPage)) {
+                    return null;
+                }
+            }
+
+            const fullText = (queryPage?.extract || summaryData?.extract || '').trim();
+            if (!fullText || fullText.length < 95) return null;
+
+            const paragraphs = fullText
+                .split(/\n+/)
+                .map(p => p.trim())
+                .filter(p => p.length > 25);
+
+            if (paragraphs.length === 0) return null;
+
+            const images = extractKeyImages(summaryData, queryPage, mediaData);
+            const url = summaryData?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+            const subtitle = summaryData?.description || '';
+
+            return {
+                title,
+                subtitle,
+                paragraphs,
+                images,
+                thumb: images[0]?.src || null,
+                url,
+                hopMeta,
+                relatedChips: []
+            };
+        }
+
+        /* ---------------- Prefetching & Similar / Deep-Link Engine ---------------- */
+
+        function ensureRandomQueue(targetSize = 2) {
+            if (randomQueue.length >= targetSize) return Promise.resolve();
+            if (prefetchPromise) return prefetchPromise;
+
+            const myEpoch = filterEpoch;
+            const myMood = currentMood;
+
+            prefetchPromise = (async () => {
+                try {
+                    let attempts = 0;
+                    while (randomQueue.length < targetSize && attempts < 4 && myEpoch === filterEpoch) {
+                        attempts++;
+                        const candidates = await pickRandomCandidateTitles();
+                        if (myEpoch !== filterEpoch) return;
+
+                        for (const candidate of candidates) {
+                            if (myEpoch !== filterEpoch) return;
+                            if (randomQueue.length >= targetSize) break;
+                            if (visitedTitles.has(candidate)) continue;
+                            if (randomQueue.some(a => a.title === candidate)) continue;
+
+                            const moodLabel = myMood === 'all'
+                                ? POP_MODES[popModeIndex].label.replace(/^[^\s]+\s/, '')
+                                : myMood.charAt(0).toUpperCase() + myMood.slice(1);
+
+                            const hydrated = await hydrateArticle(candidate, {
+                                type: 'random',
+                                label: `🎲 ${moodLabel} Pick`
+                            }, myMood);
+                            if (myEpoch !== filterEpoch) return;
+
+                            if (hydrated) {
+                                // Strongly prefer articles with key images
+                                if (hydrated.images.length === 0 && attempts < 3) {
+                                    continue;
+                                }
+                                randomQueue.push(hydrated);
+                                if (els.splashStatus && !currentArticle) {
+                                    els.splashStatus.textContent = 'Ready to explore ✓';
+                                }
+                            }
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Prefetch error:', err);
+                } finally {
+                    if (myEpoch === filterEpoch) {
+                        prefetchPromise = null;
+                    }
+                }
+            })();
+
+            return prefetchPromise;
+        }
+
+        async function resolveRelatedAndFallbackLinks(article) {
+            const title = article.title;
+            const encoded = encodeURIComponent(title.replace(/ /g, '_'));
+            let candidates = [];
+            let sourceKind = 'similar'; // 'similar' | 'link'
+
+            // Tier 1: Wikimedia REST /page/related/
+            try {
+                const relData = await fetchJson(`${WIKI_REST}/page/related/${encoded}`);
+                const pages = relData?.pages || [];
+                for (const p of pages) {
+                    const cleanTitle = (p.title || '').replace(/_/g, ' ').trim();
+                    if (
+                        p.type !== 'disambiguation' &&
+                        isCleanArticleTitle(cleanTitle, true) &&
+                        cleanTitle !== title &&
+                        !visitedTitles.has(cleanTitle) &&
+                        (p.extract || '').length >= 80
+                    ) {
+                        candidates.push({
+                            title: cleanTitle,
+                            hasThumb: Boolean(p.thumbnail?.source),
+                            kind: 'similar'
+                        });
+                    }
+                }
+            } catch {}
+
+            // Tier 2: CirrusSearch morelike: backup
+            if (candidates.length === 0) {
+                try {
+                    const mlUrl = `${WIKI_API}?action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=12&srsearch=${encodeURIComponent('morelike:' + title)}`;
+                    const mlData = await fetchJson(mlUrl);
+                    for (const item of (mlData?.query?.search || [])) {
+                        if (isCleanArticleTitle(item.title, true) && item.title !== title && !visitedTitles.has(item.title)) {
+                            candidates.push({ title: item.title, hasThumb: true, kind: 'similar' });
+                        }
+                    }
+                } catch {}
+            }
+
+            // Tier 3 Fallback: Dive deeper into a notable link inside the article
+            if (candidates.length === 0) {
+                sourceKind = 'link';
+                try {
+                    const linksUrl = `${WIKI_API}?action=query&format=json&origin=*&generator=links&titles=${encodeURIComponent(title)}&gplnamespace=0&gpllimit=50&prop=info|pageimages|pageprops&pithumbsize=400`;
+                    const linksData = await fetchJson(linksUrl);
+                    const linkPages = Object.values(linksData?.query?.pages || {});
+                    const rankedLinks = linkPages
+                        .filter(lp => {
+                            if (!lp || lp.missing !== undefined) return false;
+                            if (lp.pageprops && 'disambiguation' in lp.pageprops) return false;
+                            if (!isCleanArticleTitle(lp.title, true)) return false;
+                            if (lp.title === title || visitedTitles.has(lp.title)) return false;
+                            return (lp.length || 0) >= 2200;
+                        })
+                        .sort((a, b) => {
+                            const sA = (a.thumbnail ? 10000 : 0) + (a.length || 0);
+                            const sB = (b.thumbnail ? 10000 : 0) + (b.length || 0);
+                            return sB - sA;
+                        });
+
+                    candidates = rankedLinks.map(lp => ({
+                        title: lp.title,
+                        hasThumb: Boolean(lp.thumbnail),
+                        kind: 'link'
+                    }));
+                } catch {}
+            }
+
+            return { candidates, sourceKind };
+        }
+
+        function prepareCurrentArticleConnections(article) {
+            if (!article || prefetchedSimilarMap.has(article.title)) return;
+
+            const promise = (async () => {
+                const { candidates, sourceKind } = await resolveRelatedAndFallbackLinks(article);
+                if (candidates.length === 0) return null;
+
+                // Populate 4 clickable concept chips on the card if still viewing this article
+                const chipItems = candidates.slice(0, 5);
+                article.relatedChips = chipItems.slice(0, 4).map(c => ({
+                    title: c.title,
+                    kind: c.kind
+                }));
+                if (currentArticle && currentArticle.title === article.title) {
+                    renderRelatedChips(article, sourceKind);
+                }
+
+                // Pick randomly among top 4 strongest matches for Swipe Left variety & relevance
+                const activeMoodPref = currentMood !== 'all' ? currentMood : null;
+                const topPool = candidates.slice(0, Math.min(4, candidates.length));
+                const chosen = topPool[Math.floor(Math.random() * topPool.length)];
+                const otherChoices = candidates.filter(c => c.title !== chosen.title);
+
+                const tryOrder = [chosen, ...otherChoices.slice(0, 6)];
+
+                // First pass: if a Mood pill is active, prefer similar topics that also pass that Mood's filter
+                if (activeMoodPref) {
+                    for (const item of tryOrder) {
+                        if (visitedTitles.has(item.title)) continue;
+                        const badgeLabel = item.kind === 'similar'
+                            ? `🧭 Similar to ${article.title}`
+                            : `🔗 Linked in ${article.title}`;
+                        const hydrated = await hydrateArticle(item.title, {
+                            type: item.kind,
+                            label: badgeLabel,
+                            fromTitle: article.title
+                        }, activeMoodPref);
+                        if (hydrated) return hydrated;
+                    }
+                }
+
+                // Second pass: general similar/linked topic
+                for (const item of tryOrder.slice(0, 4)) {
+                    if (visitedTitles.has(item.title)) continue;
+                    const badgeLabel = item.kind === 'similar'
+                        ? `🧭 Similar to ${article.title}`
+                        : `🔗 Linked in ${article.title}`;
+                    const hydrated = await hydrateArticle(item.title, {
+                        type: item.kind,
+                        label: badgeLabel,
+                        fromTitle: article.title
+                    });
+                    if (hydrated) return hydrated;
+                }
+                return null;
+            })();
+
+            prefetchedSimilarMap.set(article.title, promise);
+        }
+
+        /* ------------------------ Rendering & UI Updates ------------------------ */
+
+        function setSkeleton(visible) {
+            els.skeletonLoader.classList.toggle('visible', visible);
+        }
+
+        function renderHeroImage(article, imgIdx) {
+            const imgs = article.images || [];
+            if (imgs.length === 0) {
+                els.heroMedia.classList.add('no-image');
+                els.heroImg.style.display = 'none';
+                els.heroBackdrop.style.backgroundImage = 'none';
+                els.mediaBars.innerHTML = '';
+                els.prevImgBtn.style.display = 'none';
+                els.nextImgBtn.style.display = 'none';
+                els.zoomImgBtn.style.display = 'none';
+                els.mediaCaptionPill.textContent = '';
+                return;
+            }
+
+            els.heroMedia.classList.remove('no-image');
+            els.heroImg.style.display = 'block';
+            els.zoomImgBtn.style.display = 'inline-flex';
+
+            const safeIdx = ((imgIdx % imgs.length) + imgs.length) % imgs.length;
+            currentImageIndex = safeIdx;
+            const activeImg = imgs[safeIdx];
+
+            els.heroImg.src = activeImg.src;
+            els.heroImg.alt = activeImg.caption || article.title;
+            els.heroBackdrop.style.backgroundImage = `url("${activeImg.src.replace(/"/g, '%22')}")`;
+            els.mediaCaptionPill.textContent = activeImg.caption || '';
+            els.photoCounterText.textContent = imgs.length > 1 ? `${safeIdx + 1}/${imgs.length}` : 'Zoom';
+
+            if (imgs.length > 1) {
+                els.prevImgBtn.style.display = 'inline-flex';
+                els.nextImgBtn.style.display = 'inline-flex';
+                els.mediaBars.innerHTML = imgs
+                    .map((_, idx) => `<div class="media-bar ${idx === safeIdx ? 'active' : ''}" data-idx="${idx}"></div>`)
+                    .join('');
+            } else {
+                els.prevImgBtn.style.display = 'none';
+                els.nextImgBtn.style.display = 'none';
+                els.mediaBars.innerHTML = '';
+            }
+        }
+
+        function renderRelatedChips(article, sourceKind = 'similar') {
+            const chips = article.relatedChips || [];
+            if (chips.length === 0) {
+                els.relatedSection.style.display = 'none';
+                return;
+            }
+            els.relatedHeaderLabel.textContent = sourceKind === 'link' ? 'Notable Links in Article' : 'Related Topics';
+            els.relatedChips.innerHTML = '';
+            for (const chip of chips) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'concept-chip';
+                btn.textContent = chip.title;
+                btn.addEventListener('click', () => jumpToSpecificTopic(chip.title, chip.kind));
+                els.relatedChips.appendChild(btn);
+            }
+            els.relatedSection.style.display = 'block';
+        }
+
+        function updateSaveButtonState() {
+            if (!currentArticle) return;
+            const isSaved = savedArticles.some(a => a.url === currentArticle.url);
+            els.saveArticleBtn.classList.toggle('saved', isSaved);
+            els.saveArticleBtn.querySelector('svg').setAttribute('fill', isSaved ? 'currentColor' : 'none');
+        }
+
+        function updateHeaderCounts() {
+            els.trailCountBadge.textContent = String(trail.length);
+            els.sheetTrailCount.textContent = String(trail.length);
+            els.sheetSavedCount.textContent = String(savedArticles.length);
+            els.backBtn.disabled = navStack.length <= 1;
+        }
+
+        function displayArticle(article, recordVisit = true) {
+            currentArticle = article;
+            currentImageIndex = 0;
+            els.cardScroll.scrollTop = 0;
+
+            // Badge styling
+            const hopType = article.hopMeta?.type || 'random';
+            els.hopBadge.className = `hop-badge hop-${hopType === 'link' ? 'link' : hopType === 'similar' ? 'similar' : 'random'}`;
+            els.hopBadge.textContent = article.hopMeta?.label || '🎲 Popular Random';
+
+            // Title & subtitle
+            els.articleTitle.textContent = article.title;
+            if (article.subtitle) {
+                els.articleSubtitle.textContent = article.subtitle.charAt(0).toUpperCase() + article.subtitle.slice(1);
+                els.articleSubtitle.style.display = 'block';
+            } else {
+                els.articleSubtitle.style.display = 'none';
+            }
+
+            // Paragraphs (show first 2 immediately, collapse rest behind 1-tap toggle)
+            els.leadParagraphs.innerHTML = '';
+            els.extraParagraphs.innerHTML = '';
+            els.extraParagraphs.classList.remove('expanded');
+
+            const leadCount = Math.min(2, article.paragraphs.length);
+            for (let i = 0; i < leadCount; i++) {
+                const p = document.createElement('p');
+                p.textContent = article.paragraphs[i];
+                els.leadParagraphs.appendChild(p);
+            }
+
+            if (article.paragraphs.length > leadCount) {
+                for (let i = leadCount; i < article.paragraphs.length; i++) {
+                    const p = document.createElement('p');
+                    p.textContent = article.paragraphs[i];
+                    els.extraParagraphs.appendChild(p);
+                }
+                els.expandTextBtn.textContent = 'Read more of summary ↓';
+                els.expandTextBtn.style.display = 'inline-block';
+            } else {
+                els.expandTextBtn.style.display = 'none';
+            }
+
+            els.wikiExtLink.href = article.url;
+
+            // Images
+            renderHeroImage(article, 0);
+
+            // Related chips
+            if (article.relatedChips && article.relatedChips.length > 0) {
+                renderRelatedChips(article);
+            } else {
+                els.relatedSection.style.display = 'none';
+            }
+
+            if (recordVisit) {
+                visitedTitles.add(article.title);
+                const existingIdx = trail.findIndex(item => item.url === article.url);
+                if (existingIdx !== -1) {
+                    activeTrailIndex = existingIdx;
+                } else {
+                    trail.push(article);
+                    activeTrailIndex = trail.length - 1;
+                }
+                if (navStack[navStack.length - 1] !== activeTrailIndex) {
+                    navStack.push(activeTrailIndex);
+                }
+            }
+
+            updateSaveButtonState();
+            updateHeaderCounts();
+            setSkeleton(false);
+
+            // Kick off background prefetching for instant next swipes
+            ensureRandomQueue(2);
+            prepareCurrentArticleConnections(article);
+        }
+
+        /* ------------------------ Navigation Actions ------------------------ */
+
+        async function loadNextRandom(animateDir = 'right') {
+            if (isBusy) return;
+            isBusy = true;
+            const reqEpoch = filterEpoch;
+            const reqMood = currentMood;
+            hapticTick();
+
+            if (randomQueue.length === 0) {
+                setSkeleton(true);
+            }
+
+            try {
+                let nextArticle = randomQueue.shift();
+                if (!nextArticle) {
+                    await ensureRandomQueue(1);
+                    if (reqEpoch !== filterEpoch) return;
+                    nextArticle = randomQueue.shift();
+                }
+
+                // Fallback direct fetch respecting active mood if queue was still empty
+                if (!nextArticle) {
+                    const fallbackTitles = reqMood !== 'all'
+                        ? await fetchMoodTopicCandidates(reqMood)
+                        : await fetchQualityGatedRandomCandidates(3000);
+                    if (reqEpoch !== filterEpoch) return;
+
+                    const moodLabel = reqMood === 'all'
+                        ? 'Notable'
+                        : reqMood.charAt(0).toUpperCase() + reqMood.slice(1);
+                    for (const t of fallbackTitles) {
+                        if (reqEpoch !== filterEpoch) return;
+                        nextArticle = await hydrateArticle(t, { type: 'random', label: `🎲 ${moodLabel} Pick` }, reqMood);
+                        if (nextArticle && nextArticle.images.length > 0) break;
+                    }
+                }
+
+                if (reqEpoch !== filterEpoch) return;
+
+                if (nextArticle) {
+                    await animateCardSwap(animateDir, () => {
+                        if (reqEpoch === filterEpoch) displayArticle(nextArticle, true);
+                    });
+                } else {
+                    showToast('Could not reach Wikipedia. Check connection.');
+                    setSkeleton(false);
+                }
+            } catch (err) {
+                if (reqEpoch !== filterEpoch) return;
+                console.error(err);
+                showToast('Network hiccup—try swiping again');
+                setSkeleton(false);
+            } finally {
+                if (reqEpoch === filterEpoch) {
+                    isBusy = false;
+                    ensureRandomQueue(2);
+                }
+            }
+        }
+
+        async function loadSimilarOrDeepLink(animateDir = 'left') {
+            if (isBusy || !currentArticle) return;
+            isBusy = true;
+            hapticTick();
+
+            const originArticle = currentArticle;
+            let promise = prefetchedSimilarMap.get(originArticle.title);
+            if (!promise) {
+                prepareCurrentArticleConnections(originArticle);
+                promise = prefetchedSimilarMap.get(originArticle.title);
+            }
+
+            // Show subtle shimmer only if prefetch isn't resolved within 120ms
+            const skelTimer = setTimeout(() => setSkeleton(true), 120);
+
+            try {
+                let nextArticle = await promise;
+                // Clear consumed cache entry so returning to this page later picks a fresh branch!
+                prefetchedSimilarMap.delete(originArticle.title);
+
+                // If prefetched target was visited meanwhile, resolve fresh
+                if (!nextArticle || visitedTitles.has(nextArticle.title)) {
+                    const { candidates } = await resolveRelatedAndFallbackLinks(originArticle);
+                    for (const c of candidates.slice(0, 5)) {
+                        if (visitedTitles.has(c.title)) continue;
+                        const label = c.kind === 'similar'
+                            ? `🧭 Similar to ${originArticle.title}`
+                            : `🔗 Linked in ${originArticle.title}`;
+                        nextArticle = await hydrateArticle(c.title, {
+                            type: c.kind,
+                            label,
+                            fromTitle: originArticle.title
+                        });
+                        if (nextArticle) break;
+                    }
+                }
+
+                clearTimeout(skelTimer);
+
+                if (nextArticle) {
+                    await animateCardSwap(animateDir, () => displayArticle(nextArticle, true));
+                } else {
+                    showToast('End of branch! Rolling a fresh topic...');
+                    isBusy = false;
+                    await loadNextRandom('left');
+                    return;
+                }
+            } catch (err) {
+                clearTimeout(skelTimer);
+                console.error(err);
+                showToast('Could not load related article');
+                setSkeleton(false);
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        async function jumpToSpecificTopic(title, kind = 'similar') {
+            if (isBusy) return;
+            isBusy = true;
+            hapticTick();
+            setSkeleton(true);
+
+            try {
+                const originTitle = currentArticle?.title || 'previous';
+                const label = kind === 'link' ? `🔗 Linked in ${originTitle}` : `🧭 Related to ${originTitle}`;
+                const hydrated = await hydrateArticle(title, { type: kind, label, fromTitle: originTitle });
+                if (hydrated) {
+                    await animateCardSwap('left', () => displayArticle(hydrated, true));
+                } else {
+                    showToast('Could not open that topic');
+                    setSkeleton(false);
+                }
+            } catch {
+                showToast('Failed to load topic');
+                setSkeleton(false);
+            } finally {
+                isBusy = false;
+            }
+        }
+
+        async function goBackOneStep() {
+            if (isBusy || navStack.length <= 1) return;
+            isBusy = true;
+            hapticTick();
+            navStack.pop();
+            const prevIdx = navStack[navStack.length - 1];
+            const prevArticle = trail[prevIdx];
+            if (prevArticle) {
+                activeTrailIndex = prevIdx;
+                await animateCardSwap('back', () => displayArticle(prevArticle, false));
+            }
+            isBusy = false;
+        }
+
+        function jumpToTrailArticle(article) {
+            closeSheet();
+            if (currentArticle && currentArticle.url === article.url) return;
+            const idx = trail.findIndex(item => item.url === article.url);
+            if (idx !== -1) {
+                activeTrailIndex = idx;
+                if (navStack[navStack.length - 1] !== idx) {
+                    navStack.push(idx);
+                }
+                animateCardSwap('back', () => displayArticle(trail[idx], false));
+            } else {
+                // Jumping from Saved tab to an article from an earlier session
+                animateCardSwap('right', () => displayArticle(article, true));
+            }
+        }
+
+        function animateCardSwap(direction, applyContentFn) {
+            return new Promise(resolve => {
+                const card = els.wikiCard;
+                const exitX = direction === 'right' ? '112%' : direction === 'left' ? '-112%' : '0%';
+                const exitRot = direction === 'right' ? '7deg' : direction === 'left' ? '-7deg' : '0deg';
+                const enterX = direction === 'right' ? '-24px' : direction === 'left' ? '24px' : '-18px';
+
+                card.classList.add('animating');
+                els.stampRandom.style.opacity = '0';
+                els.stampSimilar.style.opacity = '0';
+
+                if (direction === 'back') {
+                    card.style.opacity = '0';
+                    card.style.transform = 'scale(0.96)';
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = `translate3d(${exitX}, 0, 0) rotate(${exitRot})`;
+                }
+
+                setTimeout(() => {
+                    card.classList.remove('animating');
+                    applyContentFn();
+                    card.style.transform = `translate3d(${enterX}, 0, 0) scale(0.985)`;
+                    card.style.opacity = '0';
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            card.classList.add('animating');
+                            card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+                            card.style.opacity = '1';
+                            setTimeout(() => {
+                                card.classList.remove('animating');
+                                resolve();
+                            }, 260);
+                        });
+                    });
+                }, 170);
+            });
+        }
+
+        /* ---------------- Touch & Pointer Swipe Physics ---------------- */
+
+        function setupSwipeGestures() {
+            const card = els.wikiCard;
+            let startX = 0;
+            let startY = 0;
+            let deltaX = 0;
+            let startTime = 0;
+            let tracking = false;
+            let gestureLock = null; // null | 'horizontal' | 'vertical'
+
+            card.addEventListener('touchstart', e => {
+                if (isBusy || e.touches.length !== 1) return;
+                if (e.target.closest('button, a')) return;
+                const t = e.touches[0];
+                startX = t.clientX;
+                startY = t.clientY;
+                deltaX = 0;
+                startTime = performance.now();
+                tracking = true;
+                gestureLock = null;
+                card.classList.remove('animating');
+            }, { passive: true });
+
+            card.addEventListener('touchmove', e => {
+                if (!tracking || e.touches.length !== 1) return;
+                const t = e.touches[0];
+                const dx = t.clientX - startX;
+                const dy = t.clientY - startY;
+
+                if (!gestureLock) {
+                    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                    if (Math.abs(dy) > Math.abs(dx)) {
+                        gestureLock = 'vertical';
+                        return;
+                    }
+                    gestureLock = 'horizontal';
+                }
+
+                if (gestureLock !== 'horizontal') return;
+                if (e.cancelable) e.preventDefault();
+
+                deltaX = dx;
+                const rot = dx * 0.045;
+                card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${rot}deg)`;
+
+                const progress = Math.min(1, Math.abs(dx) / 95);
+                if (dx > 0) {
+                    els.stampRandom.style.opacity = String(progress);
+                    els.stampRandom.style.transform = `scale(${0.9 + progress * 0.1})`;
+                    els.stampSimilar.style.opacity = '0';
+                } else {
+                    els.stampSimilar.style.opacity = String(progress);
+                    els.stampSimilar.style.transform = `scale(${0.9 + progress * 0.1})`;
+                    els.stampRandom.style.opacity = '0';
+                }
+            }, { passive: false });
+
+            const finishTouch = () => {
+                if (!tracking) return;
+                tracking = false;
+
+                if (gestureLock !== 'horizontal') {
+                    gestureLock = null;
+                    return;
+                }
+
+                const elapsed = Math.max(1, performance.now() - startTime);
+                const velocity = Math.abs(deltaX) / elapsed; // px per ms
+                const committed = Math.abs(deltaX) > 85 || (Math.abs(deltaX) > 38 && velocity > 0.55);
+
+                if (committed && deltaX > 0) {
+                    loadNextRandom('right');
+                } else if (committed && deltaX < 0) {
+                    loadSimilarOrDeepLink('left');
+                } else {
+                    card.classList.add('animating');
+                    card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+                    els.stampRandom.style.opacity = '0';
+                    els.stampSimilar.style.opacity = '0';
+                }
+                gestureLock = null;
+            };
+
+            card.addEventListener('touchend', finishTouch, { passive: true });
+            card.addEventListener('touchcancel', finishTouch, { passive: true });
+
+            // Mouse drag support for desktop testing & trackpads
+            let mouseTracking = false;
+            card.addEventListener('mousedown', e => {
+                if (isBusy || e.button !== 0) return;
+                if (e.target.closest('button, a')) return;
+                startX = e.clientX;
+                startY = e.clientY;
+                deltaX = 0;
+                startTime = performance.now();
+                mouseTracking = true;
+                gestureLock = null;
+                card.classList.remove('animating');
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (!mouseTracking) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (!gestureLock) {
+                    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+                    gestureLock = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
+                }
+                if (gestureLock !== 'horizontal') return;
+                e.preventDefault();
+                deltaX = dx;
+                card.style.transform = `translate3d(${dx}px, 0, 0) rotate(${dx * 0.045}deg)`;
+                const progress = Math.min(1, Math.abs(dx) / 95);
+                if (dx > 0) {
+                    els.stampRandom.style.opacity = String(progress);
+                    els.stampRandom.style.transform = `scale(${0.9 + progress * 0.1})`;
+                    els.stampSimilar.style.opacity = '0';
+                } else {
+                    els.stampSimilar.style.opacity = String(progress);
+                    els.stampSimilar.style.transform = `scale(${0.9 + progress * 0.1})`;
+                    els.stampRandom.style.opacity = '0';
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!mouseTracking) return;
+                mouseTracking = false;
+                if (gestureLock !== 'horizontal') {
+                    gestureLock = null;
+                    return;
+                }
+                const elapsed = Math.max(1, performance.now() - startTime);
+                const velocity = Math.abs(deltaX) / elapsed;
+                const committed = Math.abs(deltaX) > 95 || (Math.abs(deltaX) > 45 && velocity > 0.6);
+                if (committed && deltaX > 0) {
+                    loadNextRandom('right');
+                } else if (committed && deltaX < 0) {
+                    loadSimilarOrDeepLink('left');
+                } else {
+                    card.classList.add('animating');
+                    card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+                    els.stampRandom.style.opacity = '0';
+                    els.stampSimilar.style.opacity = '0';
+                }
+                gestureLock = null;
+            });
+        }
+
+        /* ---------------- Trail, Selection & Sharing Sheet ---------------- */
+
+        function getActiveSheetList() {
+            return activeSheetTab === 'trail' ? trail : savedArticles;
+        }
+
+        function openSheet(tab = 'trail') {
+            activeSheetTab = tab;
+            selectedUrls.clear();
+            renderSheet();
+            els.trailSheet.classList.add('open');
+        }
+
+        function closeSheet() {
+            els.trailSheet.classList.remove('open');
+        }
+
+        function updateSheetShareButtons() {
+            const list = getActiveSheetList();
+            const count = selectedUrls.size;
+            els.clearSelectBtn.style.display = count > 0 ? 'inline-block' : 'none';
+            els.selectAllBtn.textContent = (list.length > 0 && count === list.length) ? 'All Selected' : 'Select All';
+
+            const disabled = list.length === 0;
+            els.shareSelectedBtn.disabled = disabled;
+            els.copySelectedBtn.disabled = disabled;
+
+            if (count > 0) {
+                els.shareSelectedLabel.textContent = `Share Selected (${count})`;
+            } else {
+                els.shareSelectedLabel.textContent = activeSheetTab === 'trail'
+                    ? `Share Full Trail (${list.length})`
+                    : `Share All Saved (${list.length})`;
+            }
+        }
+
+        function renderSheet() {
+            els.tabTrailBtn.classList.toggle('active', activeSheetTab === 'trail');
+            els.tabSavedBtn.classList.toggle('active', activeSheetTab === 'saved');
+            updateHeaderCounts();
+
+            const list = getActiveSheetList();
+            els.trailList.innerHTML = '';
+
+            if (list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'trail-empty';
+                empty.textContent = activeSheetTab === 'trail'
+                    ? 'Your visited pages trail will appear here as you explore.'
+                    : 'Tap the bookmark icon on any card to save topics here.';
+                els.trailList.appendChild(empty);
+                updateSheetShareButtons();
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const isCurrent = currentArticle && currentArticle.url === item.url;
+                const isSelected = selectedUrls.has(item.url);
+
+                const row = document.createElement('div');
+                row.className = `trail-item${isCurrent ? ' current' : ''}${isSelected ? ' selected' : ''}`;
+
+                // Left jump button
+                const jumpBtn = document.createElement('button');
+                jumpBtn.type = 'button';
+                jumpBtn.className = 'trail-jump-area';
+                jumpBtn.title = `Jump back to ${item.title}`;
+
+                if (item.thumb) {
+                    const img = document.createElement('img');
+                    img.className = 'trail-thumb';
+                    img.src = item.thumb;
+                    img.alt = '';
+                    img.loading = 'lazy';
+                    jumpBtn.appendChild(img);
+                } else {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'trail-thumb';
+                    fallback.textContent = item.title.charAt(0).toUpperCase();
+                    jumpBtn.appendChild(fallback);
+                }
+
+                const info = document.createElement('div');
+                info.className = 'trail-info';
+
+                const stepMeta = document.createElement('div');
+                stepMeta.className = 'trail-step-meta';
+                const stepPrefix = activeSheetTab === 'trail' ? `#${index + 1}` : 'Saved';
+                const hopLabel = item.hopMeta?.label ? ` · ${item.hopMeta.label}` : '';
+                stepMeta.textContent = `${stepPrefix}${hopLabel}${isCurrent ? ' · Viewing' : ''}`;
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'trail-item-title';
+                titleEl.textContent = item.title;
+
+                const descEl = document.createElement('div');
+                descEl.className = 'trail-item-desc';
+                descEl.textContent = item.subtitle || (item.paragraphs?.[0] || '');
+
+                info.appendChild(stepMeta);
+                info.appendChild(titleEl);
+                info.appendChild(descEl);
+                jumpBtn.appendChild(info);
+
+                jumpBtn.addEventListener('click', () => jumpToTrailArticle(item));
+
+                // Right checkbox button for sharing selection
+                const checkBtn = document.createElement('button');
+                checkBtn.type = 'button';
+                checkBtn.className = 'trail-check-btn';
+                checkBtn.setAttribute('aria-label', `Select ${item.title} to share`);
+                checkBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+                checkBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    if (selectedUrls.has(item.url)) {
+                        selectedUrls.delete(item.url);
+                    } else {
+                        selectedUrls.add(item.url);
+                    }
+                    row.classList.toggle('selected', selectedUrls.has(item.url));
+                    updateSheetShareButtons();
+                });
+
+                row.appendChild(jumpBtn);
+                row.appendChild(checkBtn);
+                els.trailList.appendChild(row);
+            });
+
+            updateSheetShareButtons();
+        }
+
+        function buildSharePayload(items) {
+            if (!items || items.length === 0) return null;
+            if (items.length === 1) {
+                const a = items[0];
+                const desc = a.subtitle ? ` — ${a.subtitle}` : '';
+                return {
+                    title: `${a.title} on Wikipedia`,
+                    text: `${a.title}${desc}`,
+                    url: a.url,
+                    fullCopy: `${a.title}${desc}\n${a.url}`
+                };
+            }
+
+            const chainHeader = items.map(a => a.title).join(' → ');
+            const lines = items.map((a, idx) => `${idx + 1}. ${a.title}\n   ${a.url}`).join('\n');
+            const formatted = `My WikiDive rabbit hole (${items.length} topics):\n${chainHeader}\n\n${lines}`;
+            return {
+                title: `My WikiDive Trail (${items.length} topics)`,
+                text: formatted,
+                url: undefined,
+                fullCopy: formatted
+            };
+        }
+
+        async function copyTextToClipboard(text, successMsg) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(successMsg);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            }
+        }
+
+        async function shareItems(items, forceCopyOnly = false) {
+            const payload = buildSharePayload(items);
+            if (!payload) return;
+
+            if (!forceCopyOnly && navigator.share) {
+                try {
+                    const shareObj = { title: payload.title, text: payload.text };
+                    if (payload.url) shareObj.url = payload.url;
+                    await navigator.share(shareObj);
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            const label = items.length === 1 ? 'Copied article link!' : `Copied ${items.length} trail links!`;
+            await copyTextToClipboard(payload.fullCopy, label);
+        }
+
+        function getItemsToShareFromSheet() {
+            const list = getActiveSheetList();
+            if (selectedUrls.size > 0) {
+                return list.filter(item => selectedUrls.has(item.url));
+            }
+            return list;
+        }
+
+        /* -------------------------- Lightbox Viewer -------------------------- */
+
+        function openLightbox() {
+            if (!currentArticle || !currentArticle.images?.length) return;
+            updateLightboxSlide();
+            els.lightbox.classList.add('open');
+        }
+
+        function updateLightboxSlide() {
+            const imgs = currentArticle?.images || [];
+            if (!imgs.length) return;
+            const img = imgs[currentImageIndex] || imgs[0];
+            els.lightboxImg.src = img.highRes || img.src;
+            els.lightboxImg.alt = img.caption || currentArticle.title;
+            els.lightboxCaption.textContent = img.caption || currentArticle.title;
+            els.lightboxCounter.textContent = `${currentImageIndex + 1} / ${imgs.length}`;
+        }
+
+        function closeLightbox() {
+            els.lightbox.classList.remove('open');
+        }
+
+        /* -------------------------- Event Listeners -------------------------- */
+
+        function bindEvents() {
+            // Splash
+            els.startBtn.addEventListener('click', () => {
+                els.splashOverlay.classList.add('hidden');
+                if (!currentArticle) {
+                    loadNextRandom('right');
+                }
+            });
+
+            const openSplashGuide = () => {
+                els.startBtn.textContent = currentArticle ? 'Back to Exploring' : 'Start Exploring';
+                els.splashStatus.textContent = 'Tip: Use ← and → arrow keys on desktop too';
+                els.splashOverlay.classList.remove('hidden');
+            };
+            els.helpBtn.addEventListener('click', openSplashGuide);
+            els.brandHelpBtn.addEventListener('click', openSplashGuide);
+
+            // Theme toggle
+            els.themeBtn.addEventListener('click', () => {
+                const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+                applyTheme(cur === 'dark' ? 'light' : 'dark');
+            });
+
+            // Popularity Mode Toggle
+            els.popModeBtn.addEventListener('click', () => {
+                popModeIndex = (popModeIndex + 1) % POP_MODES.length;
+                const mode = POP_MODES[popModeIndex];
+                els.popModeBtn.querySelector('span').textContent = mode.label;
+                filterEpoch++;
+                prefetchPromise = null;
+                randomQueue = [];
+                ensureRandomQueue(2);
+                showToast(`${mode.label}: ${mode.desc}`);
+            });
+
+            // Mood Filter Buttons
+            els.moodBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mood = btn.dataset.mood;
+                    const changed = mood !== currentMood;
+                    currentMood = mood;
+                    els.moodBtns.forEach(b => b.classList.toggle('active', b === btn));
+                    if (changed) {
+                        filterEpoch++;
+                        prefetchPromise = null;
+                        randomQueue = [];
+                        prefetchedSimilarMap.clear();
+                    }
+                    isBusy = false;
+                    loadNextRandom('right');
+                });
+            });
+
+            // Auto-skip broken image URLs if a Wikimedia thumbnail ever fails
+            els.heroImg.addEventListener('error', () => {
+                if (!currentArticle || !currentArticle.images?.length) return;
+                currentArticle.images.splice(currentImageIndex, 1);
+                currentArticle.thumb = currentArticle.images[0]?.src || null;
+                renderHeroImage(currentArticle, currentImageIndex);
+            });
+
+            // Hero Media Carousel & Lightbox
+            els.prevImgBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                if (!currentArticle?.images?.length) return;
+                renderHeroImage(currentArticle, currentImageIndex - 1);
+            });
+
+            els.nextImgBtn.addEventListener('click', e => {
+                e.stopPropagation();
+                if (!currentArticle?.images?.length) return;
+                renderHeroImage(currentArticle, currentImageIndex + 1);
+            });
+
+            els.mediaBars.addEventListener('click', e => {
+                const bar = e.target.closest('.media-bar');
+                if (!bar || !currentArticle) return;
+                e.stopPropagation();
+                renderHeroImage(currentArticle, Number(bar.dataset.idx || 0));
+            });
+
+            els.heroImg.addEventListener('click', openLightbox);
+            els.zoomImgBtn.addEventListener('click', openLightbox);
+            els.closeLightboxBtn.addEventListener('click', closeLightbox);
+            els.lightbox.addEventListener('click', e => {
+                if (e.target === els.lightbox || e.target === els.lightboxStage) closeLightbox();
+            });
+
+            // Lightbox swipe left/right between article photos
+            let lbStartX = 0;
+            els.lightbox.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) lbStartX = e.touches[0].clientX;
+            }, { passive: true });
+            els.lightbox.addEventListener('touchend', e => {
+                if (!currentArticle || currentArticle.images.length <= 1) return;
+                const dx = e.changedTouches[0].clientX - lbStartX;
+                if (Math.abs(dx) > 50) {
+                    renderHeroImage(currentArticle, currentImageIndex + (dx < 0 ? 1 : -1));
+                    updateLightboxSlide();
+                }
+            }, { passive: true });
+
+            // Expand longer summary text
+            els.expandTextBtn.addEventListener('click', () => {
+                const expanded = els.extraParagraphs.classList.toggle('expanded');
+                els.expandTextBtn.textContent = expanded ? 'Show less ↑' : 'Read more of summary ↓';
+            });
+
+            // Save & Share current card
+            els.saveArticleBtn.addEventListener('click', () => {
+                if (!currentArticle) return;
+                hapticTick();
+                const idx = savedArticles.findIndex(a => a.url === currentArticle.url);
+                if (idx !== -1) {
+                    savedArticles.splice(idx, 1);
+                    showToast('Removed from Saved');
+                } else {
+                    savedArticles.unshift(currentArticle);
+                    showToast('Saved for later');
+                }
+                persistSavedArticles();
+                updateSaveButtonState();
+                updateHeaderCounts();
+            });
+
+            els.shareArticleBtn.addEventListener('click', () => {
+                if (currentArticle) shareItems([currentArticle], false);
+            });
+
+            // Bottom Action Buttons
+            els.backBtn.addEventListener('click', goBackOneStep);
+            els.similarBtn.addEventListener('click', () => loadSimilarOrDeepLink('left'));
+            els.randomBtn.addEventListener('click', () => loadNextRandom('right'));
+
+            // Trail & Saved Drawer Sheet
+            els.trailBtn.addEventListener('click', () => openSheet('trail'));
+            els.closeSheetBtn.addEventListener('click', closeSheet);
+            els.trailSheet.addEventListener('click', e => {
+                if (e.target === els.trailSheet) closeSheet();
+            });
+
+            els.tabTrailBtn.addEventListener('click', () => {
+                activeSheetTab = 'trail';
+                selectedUrls.clear();
+                renderSheet();
+            });
+
+            els.tabSavedBtn.addEventListener('click', () => {
+                activeSheetTab = 'saved';
+                selectedUrls.clear();
+                renderSheet();
+            });
+
+            els.selectAllBtn.addEventListener('click', () => {
+                const list = getActiveSheetList();
+                if (selectedUrls.size === list.length) {
+                    selectedUrls.clear();
+                } else {
+                    list.forEach(item => selectedUrls.add(item.url));
+                }
+                renderSheet();
+            });
+
+            els.clearSelectBtn.addEventListener('click', () => {
+                selectedUrls.clear();
+                renderSheet();
+            });
+
+            els.shareSelectedBtn.addEventListener('click', () => {
+                shareItems(getItemsToShareFromSheet(), false);
+            });
+
+            els.copySelectedBtn.addEventListener('click', () => {
+                shareItems(getItemsToShareFromSheet(), true);
+            });
+
+            // Desktop Keyboard Shortcuts
+            window.addEventListener('keydown', e => {
+                if (e.target.matches('input, textarea')) return;
+                if (els.lightbox.classList.contains('open')) {
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowRight' && currentArticle?.images.length > 1) {
+                        renderHeroImage(currentArticle, currentImageIndex + 1);
+                        updateLightboxSlide();
+                    }
+                    if (e.key === 'ArrowLeft' && currentArticle?.images.length > 1) {
+                        renderHeroImage(currentArticle, currentImageIndex - 1);
+                        updateLightboxSlide();
+                    }
+                    return;
+                }
+                if (els.trailSheet.classList.contains('open')) {
+                    if (e.key === 'Escape') closeSheet();
+                    return;
+                }
+                if (!els.splashOverlay.classList.contains('hidden')) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        els.startBtn.click();
+                    }
+                    return;
+                }
+
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    loadNextRandom('right');
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    loadSimilarOrDeepLink('left');
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    goBackOneStep();
+                }
+            });
+
+            setupSwipeGestures();
+        }
+
+        /* -------------------------- Bootstrap -------------------------- */
+
+        async function init() {
+            initTheme();
+            bindEvents();
+            updateHeaderCounts();
+
+            // Preload first card silently while user reads the clean splash page
+            await ensureRandomQueue(2);
+            if (randomQueue.length > 0 && !currentArticle && !isBusy) {
+                const first = randomQueue.shift();
+                displayArticle(first, true);
+                ensureRandomQueue(2);
+            }
+        }
+
+        init();
+    })();
+    </script>
+</body>
+</html>
