@@ -1,46 +1,43 @@
-## list of apps and links to view them
-- [Archery String Walk Calculator](https://rohit-das.github.io/rohitdas.github.io/Archery_stringwalk_cal.html)
-- [Reaction time](https://rohit-das.github.io/rohitdas.github.io/reaction_time.html)
-- [Generative Hobbies](https://rohit-das.github.io/rohitdas.github.io/generative_hobbies.html)
-- [Box Breathing](https://rohit-das.github.io/rohitdas.github.io/boxbreathing.html)
-- [Brain Games](https://rohit-das.github.io/rohitdas.github.io/braingames.html)
-- [Arrow Speed](https://rohit-das.github.io/rohitdas.github.io/arrowspeed.html)
-- [One Min Cardio timer](https://rohit-das.github.io/rohitdas.github.io/one-min-cardio.html)
+# Adventures of Rohit and Onam (`ronam.us`)
 
-## Welcome to GitHub Pages
+Source repository for **[ronam.us](https://ronam.us)** — our personal site, travel dashboard, project workshop, and blog, hosted on GitHub Pages using [Jekyll](https://jekyllrb.com/) and the [Minimal Mistakes](https://mmistakes.github.io/minimal-mistakes/) remote theme.
 
-You can use the [editor on GitHub](https://github.com/rohit-das/rohit-das.github.io/edit/master/README.md) to maintain and preview the content for your website in Markdown files.
+## Site Sections
+- **[Home](https://ronam.us/):** Welcome page and recent posts feed ([`index.md`](index.md))
+- **[About](https://ronam.us/about):** About us ([`about.md`](about.md))
+- **[Travels](https://ronam.us/travels/):** Interactive travel stats, Leaflet map, and trip log ([`travels.md`](travels.md) & [`_includes/`](_includes/))
+- **[Hobbies & Projects](https://ronam.us/projects):** Overview of ongoing projects ([`projects.md`](projects.md)) and [Barebow Archery log](https://ronam.us/archery) ([`archery.md`](archery.md))
+- **[Life & Updates](https://ronam.us/blog):** Blog posts ([`blog.md`](blog.md) & [`_posts/`](_posts/))
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
+## Web Applications ([`/apps/`](https://ronam.us/apps/))
+Standalone client-side tools stored in [`apps/`](apps/):
 
-### Markdown
+### Archery
+- [Barebow String Walk Calculator](https://ronam.us/apps/Archery_stringwalk_cal.html)
+- [Acoustic Arrow Chronograph](https://ronam.us/apps/arrowspeed.html)
 
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
+### Fitness & Focus
+- [Box Breathing](https://ronam.us/apps/boxbreathing.html)
+- [Cardio Interval Timer](https://ronam.us/apps/one-min-cardio.html)
+- [Lights Out Reaction Time Game](https://ronam.us/apps/reaction_time.html)
+- [Cognitive Canvases: Playable Edition](https://ronam.us/apps/braingames.html)
 
-```markdown
-Syntax highlighted code block
+### Music, Learning & Exploration
+- [GrooveLoop — Mobile Dance Class Audio Looper](https://ronam.us/apps/grooveloop.html)
+- [The Generative Pursuit: An Interactive Guide](https://ronam.us/apps/generative_hobbies.html)
+- [WikiDive — Serendipitous Wikipedia Explorer](https://ronam.us/apps/wikidive.html)
 
-# Header 1
-## Header 2
-### Header 3
+## Repository Structure & Automation
+- `_config.yml` & `_data/navigation.yml` — Jekyll configuration, Minimal Mistakes theme settings, and top navigation links
+- `_posts/` & `_drafts/` — Published Markdown posts and local work-in-progress drafts
+- `assets/` — Custom SCSS entry point (`assets/css/main.scss`) and site images (`assets/images/`)
+- `.github/workflows/resize-images.yml` — GitHub Actions workflow that automatically resizes and compresses images pushed to `assets/images/`
 
-- Bulleted
-- List
+## Local Development
+With Ruby `3.4.1` (`chruby`) and Bundler dependencies installed (`bundle install`):
 
-1. Numbered
-2. List
-
-**Bold** and _Italic_ and `Code` text
-
-[Link](url) and ![Image](src)
+```sh
+chruby-exec ruby-3.4.1 -- bundle exec jekyll serve --livereload --drafts
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
-
-### Jekyll Themes
-
-Your Pages site will use the layout and styles from the Jekyll theme you have selected in your [repository settings](https://github.com/rohit-das/rohit-das.github.io/settings). The name of this theme is saved in the Jekyll `_config.yml` configuration file.
-
-### Support or Contact
-
-Having trouble with Pages? Check out our [documentation](https://help.github.com/categories/github-pages-basics/) or [contact support](https://github.com/contact) and we’ll help you sort it out.
+Preview at `http://127.0.0.1:4000/`.
