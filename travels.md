@@ -23,5 +23,5 @@ Welcome to our travel dashboard. Here you can explore the countries and sites we
 
 ---
 <div style="text-align: center; color: #888; font-size: 0.85em;">
-  <em>v2.0.0 - Last Updated: 2026-08-08 10:29 pm PST</em>
+  <em>v2.0.0 - Last Updated: 2026-12-19 1:11 pm PST</em>
 </div>
